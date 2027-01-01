@@ -1,0 +1,177 @@
+-- 청소년부 출석 · 묵상 나눔 (Supabase DB + 권한 보안 규칙)
+-- 사용법: Supabase 대시보드 > SQL Editor > New query 에 붙여넣고 Run 클릭
+
+-- 1. 사용자 프로필 (선생님 / 학생 역할 구분)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null,
+  role text not null default 'student' check (role in ('teacher', 'student')),
+  grade_group text default '',
+  created_at timestamptz not null default now()
+);
+
+-- 2. 학생 명단 및 개인정보 (선생님만 조회/수정 가능)
+create table if not exists public.students (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid unique references public.profiles(id) on delete set null,
+  name text not null,
+  grade_group text default '',
+  phone text default '',
+  birthday date,
+  contact_hours text default '',
+  exam_period text default '',
+  memo text default '',
+  created_at timestamptz not null default now()
+);
+
+-- 3. 주일 출석 기록 (선생님 전용)
+create table if not exists public.attendance (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id) on delete cascade,
+  sunday_date date not null,
+  status text not null check (status in ('present', 'late', 'absent')),
+  updated_at timestamptz not null default now(),
+  unique (student_id, sunday_date)
+);
+
+-- 4. 개인 기도제목 (본인 수정 가능 / 선생님 전체 조회 가능)
+create table if not exists public.prayers (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  status text not null default 'Wait' check (status in ('Wait', 'Yes', 'No')),
+  answer_note text default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 5. 오늘의 묵상 (본인 수정 가능 / 선생님 전체 조회 가능)
+create table if not exists public.meditations (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  meditation_date date not null,
+  passage_ref text default '',
+  content text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 6. 성경 통독 체크 (본인 체크 / 선생님 전체 조회 가능)
+create table if not exists public.reading_progress (
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  book_idx int not null check (book_idx between 0 and 65),
+  chapter_idx int not null check (chapter_idx >= 0),
+  read_date date not null default current_date,
+  primary key (owner_id, book_idx, chapter_idx)
+);
+
+-- 7. 행사 캘린더 (모든 사용자 열람 / 선생님만 추가·수정·삭제)
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  start_date date not null,
+  start_time text default '',
+  end_date date not null,
+  end_time text default '',
+  location text default '',
+  fee text default '',
+  memo text default '',
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+-- 8. 단체 광고 본문 (모든 사용자 열람 / 선생님만 수정)
+create table if not exists public.notices (
+  id text primary key default 'current',
+  body text not null default '',
+  updated_by uuid references public.profiles(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.notices (id, body)
+values ('current', '')
+on conflict (id) do nothing;
+
+-- ============================================================
+-- 헬퍼 함수: 현재 로그인한 사용자가 선생님인지 확인
+-- ============================================================
+create or replace function public.is_teacher()
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'teacher'
+  );
+$$;
+
+-- ============================================================
+-- RLS (Row Level Security) 권한 잠금 활성화
+-- ============================================================
+alter table public.profiles enable row level security;
+alter table public.students enable row level security;
+alter table public.attendance enable row level security;
+alter table public.prayers enable row level security;
+alter table public.meditations enable row level security;
+alter table public.reading_progress enable row level security;
+alter table public.events enable row level security;
+alter table public.notices enable row level security;
+
+-- profiles: 본인 정보 조회/수정 + 선생님은 전체 조회 (학생이 직접 teacher로 권한 상승 불가)
+create policy "profiles_select" on public.profiles
+  for select using (id = auth.uid() or public.is_teacher());
+create policy "profiles_insert_own" on public.profiles
+  for insert with check (id = auth.uid() and role = 'student');
+create policy "profiles_update_own" on public.profiles
+  for update using (id = auth.uid() or public.is_teacher())
+  with check (public.is_teacher() or (id = auth.uid() and role = 'student'));
+
+-- students: 선생님 전용 (연락처·생일·시험기간 등 개인정보 보호)
+create policy "students_teacher_all" on public.students
+  for all using (public.is_teacher()) with check (public.is_teacher());
+
+-- attendance: 선생님 전용
+create policy "attendance_teacher_all" on public.attendance
+  for all using (public.is_teacher()) with check (public.is_teacher());
+
+-- prayers: 본인 CRUD + 선생님은 전체 조회/관리
+create policy "prayers_select" on public.prayers
+  for select using (owner_id = auth.uid() or public.is_teacher());
+create policy "prayers_insert_own" on public.prayers
+  for insert with check (owner_id = auth.uid());
+create policy "prayers_update_own" on public.prayers
+  for update using (owner_id = auth.uid() or public.is_teacher());
+create policy "prayers_delete_own" on public.prayers
+  for delete using (owner_id = auth.uid() or public.is_teacher());
+
+-- meditations: 본인 CRUD + 선생님은 전체 조회/관리
+create policy "meditations_select" on public.meditations
+  for select using (owner_id = auth.uid() or public.is_teacher());
+create policy "meditations_insert_own" on public.meditations
+  for insert with check (owner_id = auth.uid());
+create policy "meditations_update_own" on public.meditations
+  for update using (owner_id = auth.uid() or public.is_teacher());
+create policy "meditations_delete_own" on public.meditations
+  for delete using (owner_id = auth.uid() or public.is_teacher());
+
+-- reading_progress: 본인 체크 + 선생님은 전체 조회
+create policy "reading_select" on public.reading_progress
+  for select using (owner_id = auth.uid() or public.is_teacher());
+create policy "reading_insert_own" on public.reading_progress
+  for insert with check (owner_id = auth.uid());
+create policy "reading_delete_own" on public.reading_progress
+  for delete using (owner_id = auth.uid());
+
+-- events: 로그인한 모두 열람 + 선생님만 추가/수정/삭제
+create policy "events_select_all" on public.events
+  for select using (auth.uid() is not null);
+create policy "events_teacher_write" on public.events
+  for all using (public.is_teacher()) with check (public.is_teacher());
+
+-- notices: 로그인한 모두 열람 + 선생님만 수정
+create policy "notices_select_all" on public.notices
+  for select using (auth.uid() is not null);
+create policy "notices_teacher_write" on public.notices
+  for all using (public.is_teacher()) with check (public.is_teacher());

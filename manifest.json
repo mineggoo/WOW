@@ -1,0 +1,11 @@
+{
+  "name": "청소년부 출석 · 묵상 나눔",
+  "short_name": "청소년부",
+  "description": "출석부, 개인 기도제목, 성경 66권, 오늘의 묵상, 광고 나눔",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4C7C62",
+  "orientation": "portrait",
+  "lang": "ko"
+}
