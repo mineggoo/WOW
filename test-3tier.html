@@ -5565,7 +5565,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     "그런", "이런", "저런", "어떤", "무엇", "누구", "어디", "언제", "왜", "주시고", "주시길", "주시는",
     "주시옥", "주옵소서", "옵소서", "바랍니다", "원합니다", "소원합니다", "믿습니다", "있기를", "되기를",
     "할수있도록", "할수있게", "있게해주세요", "하게해주세요", "잘되도록", "잘할", "수있도록", "감사합니다",
-    "감사해요", "사랑해요", "주셨으면", "주시기를", "해주세요", "해주시길"
+    "감사해요", "사랑해요", "주셨으면", "주시기를", "해주세요", "해주시길", "기도해", "기도할", "기도하고",
+    "주세", "많아", "다가와서"
   ]);
   const PRAYER_SUFFIXES = [
     "해주세요", "해주시길", "주시옵소서", "주시옥", "주시고", "주시길", "하시옵소서", "하시길", "하시고",
@@ -5573,12 +5574,15 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     "하지만", "합니다", "됩니다", "입니다", "이에요", "해요", "한다", "했다", "하며", "하고", "하면",
     "해서", "하여", "하지", "하는", "하게", "하길", "는데", "인데", "한데", "까지", "부터", "에서",
     "에게", "한테", "께서", "으로", "라고", "보다", "마다", "처럼", "같이", "만큼", "정도", "이나",
-    "라도", "이랑", "은", "는", "이", "가", "을", "를", "에", "의", "로", "와", "과", "도", "만", "께", "요"
+    "라도", "이랑", "은", "는", "이", "가", "을", "를", "에", "의", "로", "와", "과", "도", "만", "께", "요",
+    "할", "될", "있는", "없는", "게"
   ].sort((a, b) => b.length - a.length);
 
   function cleanPrayerToken(raw) {
     let t = String(raw || "").toLowerCase().replace(/[^가-힣a-zA-Z0-9]/g, "");
     if (t.length < 2) return "";
+    if (/^[0-9]+$/.test(t)) return "";
+    if (PRAYER_STOPWORDS.has(t)) return "";
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < PRAYER_SUFFIXES.length; i++) {
         const suf = PRAYER_SUFFIXES[i];
@@ -6016,6 +6020,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           btn.addEventListener("click", () => {
             const w = btn.dataset.kw;
             pastorKeywordChip = (pastorKeywordChip === w) ? "" : w;
+            if (pastorKeywordChip) {
+              pastorKeywordSearch = "";
+              const inp = document.getElementById("pastorKeywordInput");
+              if (inp) inp.value = "";
+            }
             renderPrayers();
           });
         });
@@ -6168,7 +6177,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       ? byStudent
       : byStudent.filter(p => p.status === prayerStatusFilter);
 
-    const effectiveKw = isPastor ? String(pastorKeywordChip || pastorKeywordSearch || "").trim() : "";
+    const effectiveKw = isPastor ? String(pastorKeywordSearch || pastorKeywordChip || "").trim() : "";
     if (isPastor && effectiveKw) {
       const kwLower = effectiveKw.toLowerCase();
       filtered = filtered.filter(p => String(p.text || "").toLowerCase().indexOf(kwLower) >= 0);
@@ -11072,6 +11081,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const kwInp = document.getElementById("pastorKeywordInput");
     if (kwInp) kwInp.addEventListener("input", () => {
       pastorKeywordSearch = kwInp.value.trim();
+      if (pastorKeywordSearch) pastorKeywordChip = "";
       if (currentTab === "prayer") renderPrayers();
     });
     const kwClear = document.getElementById("kwClearBtn");
@@ -11091,7 +11101,6 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   renderResolutions();
   maybeAutoShowResolutionPopup();
   initCloud();
-
   // TEMP TEST HOOK (deleted after QA)
   window.__t3 = {
     cloud: cloud,
