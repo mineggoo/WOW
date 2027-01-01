@@ -175,3 +175,23 @@ create policy "notices_select_all" on public.notices
   for select using (auth.uid() is not null);
 create policy "notices_teacher_write" on public.notices
   for all using (public.is_teacher()) with check (public.is_teacher());
+
+-- ============================================================
+-- 실시간 동기화(Realtime): 테이블이 바뀌면 로그인한 앱 화면에 바로 반영
+-- (이미 추가된 테이블은 건너뛰므로 여러 번 실행해도 안전합니다)
+-- ============================================================
+do $$
+declare
+  tbl text;
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    foreach tbl in array array['profiles', 'students', 'attendance', 'prayers', 'meditations', 'reading_progress', 'events', 'notices'] loop
+      if not exists (
+        select 1 from pg_publication_tables
+        where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = tbl
+      ) then
+        execute format('alter publication supabase_realtime add table public.%I', tbl);
+      end if;
+    end loop;
+  end if;
+end $$;

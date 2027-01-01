@@ -2547,6 +2547,94 @@ button:active {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ---- Cloud (Supabase) status & role UI ---- */
+.cloud-chip {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 138px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cloud-chip.signed-in {
+  background: #FFFFFF;
+  border-color: var(--brand-mid);
+}
+.cloud-notice {
+  background: var(--wait-bg);
+  border: 1px solid var(--wait-border);
+  color: var(--wait);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.cloud-notice.ok {
+  background: var(--brand-soft);
+  border-color: var(--line);
+  color: var(--brand);
+}
+.med-history-author {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+/* 학생 역할: 출석부·기도 타 학생 필터·광고 편집 컨트롤 숨김 (UI 이중 보호, RLS가 1차 방어) */
+body.role-student #prayerStudentLabel,
+body.role-student #prayerStudentRow,
+body.role-student #inlineAddEventBtn,
+body.role-student #emptyAddEventBtn,
+body.role-student #noticeQuickBox,
+body.role-student #clearNoticeBtn,
+body.role-student #noticeActionRow,
+body.role-student #noticeShareHint,
+body.role-student #medAuthorFilterWrap,
+body.role-student .edit-evt-btn,
+body.role-student .insert-evt-btn,
+body.role-student #addEvtOnSelDayBtn,
+body.role-student .cal-insert-bday,
+body.role-student .cal-insert-evt {
+  display: none !important;
+}
+body.role-student #noticeBodyInput {
+  background: var(--surface-soft);
+}
+
+@media (max-width: 480px) {
+  .app-title {
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .header-action {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+  .cloud-chip {
+    padding: 0 8px;
+    font-size: 11px;
+    max-width: 112px;
+  }
+}
 </style>
 </head>
 <body>
@@ -2579,6 +2667,7 @@ button:active {
       <div class="app-sub" id="headerSub">주일 출석 체크와 12개월 한눈에 보기</div>
     </div>
     <div class="header-right">
+      <button type="button" class="cloud-chip" id="cloudChipBtn" title="클라우드 로그인 · 회원가입">☁️ 로그인</button>
       <button type="button" class="header-action" id="headerActionBtn">+ 학생 추가</button>
       <button type="button" class="settings-btn" id="openSettingsBtn" aria-label="탭 제목 설정" title="제목 · 소제목 설정">
         <svg class="glyph" style="width:19px;height:19px;"><use href="#glyph-settings"></use></svg>
@@ -2588,6 +2677,8 @@ button:active {
 </header>
 
 <main class="container">
+  <div class="cloud-notice" id="cloudNotice" style="display:none;"><span id="cloudNoticeText"></span></div>
+
   <!-- TAB 1: 출석부 -->
   <section class="view active" id="view-attendance" aria-label="출석부">
     <div class="sample-banner" id="sampleBanner" style="display:none;">
@@ -2677,7 +2768,7 @@ button:active {
 
   <!-- TAB 2: 기도 -->
   <section class="view" id="view-prayer" aria-label="기도제목">
-    <p class="filter-label">학생별 보기</p>
+    <p class="filter-label" id="prayerStudentLabel">학생별 보기</p>
     <div class="filter-row" id="prayerStudentRow"></div>
 
     <p class="filter-label">응답 상태</p>
@@ -2831,6 +2922,11 @@ button:active {
         </button>
       </div>
 
+      <div id="medAuthorFilterWrap" style="display:none;">
+        <p class="filter-label">학생별 묵상 보기</p>
+        <div class="filter-row" id="medAuthorFilterRow"></div>
+      </div>
+
       <div class="med-layout">
         <div class="card" style="margin-bottom:0;">
           <div class="field">
@@ -2899,13 +2995,13 @@ button:active {
     </div>
     <div class="event-list" id="eventList"></div>
 
-    <div class="card">
+    <div class="card" id="noticeEditorCard">
       <div class="section-head" style="margin-top:0;margin-bottom:8px;">
         <h2 class="section-title">단체 광고 본문</h2>
         <button type="button" class="text-btn" id="clearNoticeBtn" style="color:var(--absent);">초기화</button>
       </div>
 
-      <div class="notice-check-box">
+      <div class="notice-check-box" id="noticeQuickBox">
         <div style="font-size:12px;font-weight:700;color:var(--brand);margin-bottom:6px;">날짜 · 요일 · 시간 헷갈림 방지 넣기</div>
         <div class="notice-check-row">
           <input type="date" class="input" id="quickCheckDate" aria-label="날짜 확인" style="min-height:40px;font-size:13px;padding:6px 8px;">
@@ -2917,7 +3013,7 @@ button:active {
 
       <textarea class="textarea" id="noticeBodyInput" style="min-height:190px;line-height:1.65;" placeholder="[청소년부 주간 광고]&#10;이번 주 주일 예배와 행사를 안내합니다!&#10;&#10;위에서 행사를 선택해 '본문에 넣기'를 누르면 날짜·요일·시간·장소·회비가 자동으로 들어가요."></textarea>
 
-      <div style="display:flex;gap:8px;margin-top:12px;">
+      <div id="noticeActionRow" style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" class="secondary-btn" id="copyNoticeBtn" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           <svg class="glyph" style="width:17px;height:17px;"><use href="#glyph-copy"></use></svg>
           <span>복사하기</span>
@@ -2927,7 +3023,7 @@ button:active {
           <span>카카오톡으로 공유</span>
         </button>
       </div>
-      <div style="margin-top:8px;font-size:11.5px;color:var(--ink-muted);text-align:center;">공유 시트가 열리면 카카오톡 → 원하는 단톡방을 선택해 바로 보내세요.</div>
+      <div id="noticeShareHint" style="margin-top:8px;font-size:11.5px;color:var(--ink-muted);text-align:center;">공유 시트가 열리면 카카오톡 → 원하는 단톡방을 선택해 바로 보내세요.</div>
     </div>
   </section>
 </main>
@@ -3208,6 +3304,24 @@ button:active {
         <svg class="glyph"><use href="#glyph-x"></use></svg>
       </button>
     </div>
+
+    <!-- Cloud account (Supabase) -->
+    <div id="accountBlock" style="padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--surface-soft);">
+      <div style="font-size:13px;font-weight:700;color:var(--brand);margin-bottom:8px;">☁️ 클라우드 계정</div>
+      <div id="accountInfoOffline">
+        <p style="margin:0 0 9px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">로그인하면 선생님과 학생이 같은 주소로 출석·기도·말씀·광고를 실시간으로 나눠요. 로그인하지 않아도 성경 66권과 이 기기 저장 모드는 그대로 쓸 수 있어요.</p>
+        <button type="button" class="primary-btn" id="openAuthFromSettingsBtn" style="width:100%;min-height:42px;font-size:14px;">☁️ 로그인 · 회원가입</button>
+      </div>
+      <div id="accountInfoOnline" style="display:none;">
+        <div id="accountWho" style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px;"></div>
+        <div id="accountEmail" style="font-size:12px;color:var(--ink-muted);margin-bottom:9px;word-break:break-all;"></div>
+        <div id="accountSchemaHint" style="display:none;font-size:12px;color:var(--absent);line-height:1.5;margin-bottom:9px;">아직 DB 테이블이 생성되지 않았어요. Supabase SQL Editor에서 <strong>supabase_schema.sql</strong>을 실행해 주세요.</div>
+        <button type="button" class="secondary-btn" id="uploadLocalBtn" style="width:100%;min-height:42px;margin-bottom:6px;font-size:13.5px;display:none;">⬆️ 내 기기 데이터 클라우드로 올리기</button>
+        <button type="button" class="secondary-btn" id="refreshCloudBtn" style="width:100%;min-height:40px;margin-bottom:6px;font-size:13.5px;">🔄 클라우드 새로고침</button>
+        <button type="button" class="danger-btn" id="cloudSignOutBtn" style="width:100%;min-height:40px;font-size:13.5px;">로그아웃</button>
+      </div>
+    </div>
+
     <form id="settingsForm">
       <p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);">각 탭 상단에 표시될 제목과 소제목을 원하는 이름으로 바꿀 수 있어요.</p>
 
@@ -3326,6 +3440,43 @@ button:active {
   </div>
 </div>
 
+<!-- Supabase Auth Modal -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="authModalTitle">☁️ 클라우드 로그인</h2>
+      <button type="button" class="icon-btn" data-close="authModal" aria-label="닫기">
+        <svg class="glyph"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="seg-control" id="authModeTabs" style="grid-template-columns:repeat(2,1fr);">
+      <button type="button" class="seg-btn active" data-authmode="login">로그인</button>
+      <button type="button" class="seg-btn" data-authmode="signup">회원가입</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-muted);line-height:1.55;">로그인하면 선생님과 학생이 같은 주소로 출석·기도·말씀·광고를 함께 나눠요. 로그인하지 않아도 성경 66권과 이 기기 저장 모드는 그대로 쓸 수 있어요.</p>
+    <form id="authForm">
+      <div class="field" id="authNameField" style="display:none;">
+        <label for="authNameInput">이름 (앱에 표시될 이름)</label>
+        <input type="text" class="input" id="authNameInput" placeholder="예: 김민준" maxlength="20" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="authEmailInput">이메일</label>
+        <input type="email" class="input" id="authEmailInput" placeholder="example@email.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="authPasswordInput">비밀번호 (6자 이상)</label>
+        <input type="password" class="input" id="authPasswordInput" placeholder="6자 이상" minlength="6" required autocomplete="current-password">
+      </div>
+      <p id="authMessage" style="display:none;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--absent);"></p>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" data-close="authModal" style="flex:1;">취소</button>
+        <button type="submit" class="primary-btn" id="authSubmitBtn" style="flex:1.5;">로그인</button>
+      </div>
+    </form>
+    <p style="margin:10px 0 0;font-size:12px;color:var(--ink-muted);text-align:center;line-height:1.5;">회원가입 직후에는 기본 <strong>학생</strong> 권한이에요. 선생님 계정 권한은 Supabase SQL Editor에서 한 줄로 바꿀 수 있어요.</p>
+  </div>
+</div>
+
 <!-- In-page Confirm Modal -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -3345,6 +3496,7 @@ button:active {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bible/index.js"></script>
 <script>
 (function () {
@@ -3413,12 +3565,12 @@ button:active {
       .replace(/"/g, "&quot;");
   }
 
-  function showToast(msg) {
+  function showToast(msg, ms) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    showToast._t = setTimeout(() => el.classList.remove("show"), ms || 1800);
   }
 
   // ---- Storage Keys (keep compatible with existing saved values) ----
@@ -3448,6 +3600,7 @@ button:active {
     const k = `${PREFIX_CHREAD}${b}:${c}`;
     if (on) localStorage.setItem(k, "1");
     else localStorage.removeItem(k);
+    cloudSyncChapter(b, c, on);
   }
   function countChaptersRead() {
     let cnt = 0;
@@ -3538,6 +3691,7 @@ button:active {
     const k = `${PREFIX_ATT}${date}:${memId}`;
     if (!status) localStorage.removeItem(k);
     else localStorage.setItem(k, status);
+    cloudPushAttendance(date, memId, status);
   }
 
   function getPrayers() {
@@ -3714,9 +3868,13 @@ button:active {
       headerBtn.style.alignItems = "center";
       headerBtn.textContent = "+ 기도제목";
     } else if (currentTab === "notice") {
-      headerBtn.style.display = "inline-flex";
-      headerBtn.style.alignItems = "center";
-      headerBtn.textContent = "+ 행사 등록";
+      if (isCloudStudent()) {
+        headerBtn.style.display = "none";
+      } else {
+        headerBtn.style.display = "inline-flex";
+        headerBtn.style.alignItems = "center";
+        headerBtn.textContent = "+ 행사 등록";
+      }
     } else {
       headerBtn.style.display = "none";
     }
@@ -3983,11 +4141,24 @@ button:active {
     });
 
     listEl.querySelectorAll(".status-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const raw = localStorage.getItem(PREFIX_PRAY + btn.dataset.id);
         if (!raw) return;
         const obj = JSON.parse(raw);
-        obj.status = btn.dataset.status;
+        const newStatus = btn.dataset.status;
+        if (isCloud()) {
+          if (isCloudStudent() && obj.ownerId && obj.ownerId !== cloud.user.id) {
+            showToast("본인 기도제목만 바꿀 수 있어요");
+            return;
+          }
+          try {
+            const res = await cloud.sb.from("prayers")
+              .update({ status: cloudStatus(newStatus), updated_at: new Date().toISOString() })
+              .eq("id", btn.dataset.id);
+            if (res && res.error) { handleCloudError(res.error, "기도 상태 변경"); return; }
+          } catch (err) { handleCloudError(err, "기도 상태 변경"); return; }
+        }
+        obj.status = newStatus;
         obj.updatedAt = Date.now();
         localStorage.setItem(PREFIX_PRAY + btn.dataset.id, JSON.stringify(obj));
         const labelMap = { wait: "Wait (응답 대기)", yes: "Yes (응답됨)", no: "No (다른 길로 인도)" };
@@ -4122,6 +4293,7 @@ button:active {
         const bIdx = Number(btn.dataset.allRead);
         const total = idx[bIdx].c;
         for (let c = 0; c < total; c++) localStorage.setItem(`chread:${bIdx}:${c}`, "1");
+        cloudMarkBookRead(bIdx, total, true);
         setDayRead(todayISO(), true);
         renderBibleOverview();
         showToast(`${idx[bIdx].n} 전체(${total}장) 읽음 체크했어요!`);
@@ -4133,6 +4305,7 @@ button:active {
         const bIdx = Number(btn.dataset.clearRead);
         const total = idx[bIdx].c;
         for (let c = 0; c < total; c++) localStorage.removeItem(`chread:${bIdx}:${c}`);
+        cloudMarkBookRead(bIdx, total, false);
         renderBibleOverview();
         showToast(`${idx[bIdx].n} 읽음 표시를 초기화했어요`);
       });
@@ -4601,29 +4774,102 @@ button:active {
     });
   }
 
+  function getMyCloudMeditation(date) {
+    if (!isCloud()) return null;
+    const uid = cloud.user.id;
+    return cloud.meditations.find(m => m.ownerId === uid && m.date === date) || null;
+  }
+
   function renderMeditation() {
     const t = todayISO();
     document.getElementById("medDateLabel").textContent = formatKoDate(currentMedDate);
     document.getElementById("medDatePicker").value = currentMedDate;
     document.getElementById("goMedTodayBtn").style.display = currentMedDate === t ? "none" : "inline-block";
 
-    document.getElementById("medRefInput").value = localStorage.getItem(PREFIX_MEDREF + currentMedDate) || "";
-    document.getElementById("dailyReflectionInput").value = localStorage.getItem(PREFIX_MED + currentMedDate) || "";
+    const cloudOn = isCloud();
+    let myRef = "", myText = "";
+    if (cloudOn) {
+      const mine = getMyCloudMeditation(currentMedDate);
+      myRef = mine ? (mine.ref || "") : "";
+      myText = mine ? (mine.text || "") : "";
+    } else {
+      myRef = localStorage.getItem(PREFIX_MEDREF + currentMedDate) || "";
+      myText = localStorage.getItem(PREFIX_MED + currentMedDate) || "";
+    }
+    document.getElementById("medRefInput").value = myRef;
+    document.getElementById("dailyReflectionInput").value = myText;
     if (typeof renderQtSidePanel === "function") renderQtSidePanel();
 
-    // Build history list from med:* keys
-    const entries = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(PREFIX_MED)) {
-        const dt = k.slice(PREFIX_MED.length);
-        const text = localStorage.getItem(k) || "";
-        if (text.trim()) {
-          entries.push({ date: dt, text, ref: localStorage.getItem(PREFIX_MEDREF + dt) || "" });
-        }
+    // Author filter (teacher in cloud mode): view every student's meditations
+    const filterWrap = document.getElementById("medAuthorFilterWrap");
+    const filterRow = document.getElementById("medAuthorFilterRow");
+    if (filterWrap && filterRow) {
+      if (cloudOn && cloud.role === "teacher") {
+        filterWrap.style.display = "block";
+        const authorMap = {};
+        cloud.meditations.forEach(m => {
+          if (!m.ownerId) return;
+          if (!authorMap[m.ownerId]) {
+            authorMap[m.ownerId] = {
+              key: m.ownerId,
+              label: m.ownerId === cloud.user.id ? `${m.authorName} (나)` : m.authorName,
+              count: 0
+            };
+          }
+          if ((m.text || "").trim()) authorMap[m.ownerId].count++;
+        });
+        const chips = [{ key: "__all__", label: "전체", count: cloud.meditations.filter(m => (m.text || "").trim()).length }]
+          .concat(Object.values(authorMap).sort((a, b) => b.count - a.count));
+        if (medAuthorFilter !== "__all__" && !chips.some(c => c.key === medAuthorFilter)) medAuthorFilter = "__all__";
+        filterRow.innerHTML = chips.map(c => `
+          <button type="button" class="filter-chip student ${medAuthorFilter === c.key ? "active" : ""}" data-medauthor="${escapeHtml(c.key)}">
+            ${escapeHtml(c.label)} <span class="chip-count">${c.count}</span>
+          </button>`).join("");
+        filterRow.querySelectorAll(".filter-chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            medAuthorFilter = btn.dataset.medauthor;
+            sessionStorage.setItem("ui:medauthor", medAuthorFilter);
+            renderMeditation();
+          });
+        });
+      } else {
+        filterWrap.style.display = "none";
+        filterRow.innerHTML = "";
       }
     }
-    entries.sort((a, b) => b.date.localeCompare(a.date));
+
+    // Build history list (cloud: all accessible meditations, offline: local med:* keys)
+    let entries = [];
+    if (cloudOn) {
+      let list = cloud.meditations.slice();
+      if (cloud.role === "teacher" && medAuthorFilter !== "__all__") {
+        list = list.filter(m => m.ownerId === medAuthorFilter);
+      }
+      entries = list
+        .filter(m => (m.text || "").trim())
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0))
+        .map(m => ({
+          id: m.id,
+          date: m.date,
+          text: m.text,
+          ref: m.ref || "",
+          authorName: m.authorName || "",
+          ownerId: m.ownerId,
+          isMine: m.ownerId === cloud.user.id
+        }));
+    } else {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(PREFIX_MED)) {
+          const dt = k.slice(PREFIX_MED.length);
+          const text = localStorage.getItem(k) || "";
+          if (text.trim()) {
+            entries.push({ id: "", date: dt, text, ref: localStorage.getItem(PREFIX_MEDREF + dt) || "" });
+          }
+        }
+      }
+      entries.sort((a, b) => b.date.localeCompare(a.date));
+    }
 
     const hList = document.getElementById("medHistoryList");
     if (entries.length === 0) {
@@ -4631,20 +4877,39 @@ button:active {
       return;
     }
 
+    const showAuthor = cloudOn && cloud.role === "teacher";
     hList.innerHTML = entries.map(e => `
-      <div class="med-swipe-wrap" data-wrap-date="${escapeHtml(e.date)}">
-        <button type="button" class="med-swipe-del-bg" data-del-date="${escapeHtml(e.date)}">삭제</button>
+      <div class="med-swipe-wrap" data-wrap-date="${escapeHtml(e.date)}" data-wrap-id="${escapeHtml(e.id || "")}">
+        <button type="button" class="med-swipe-del-bg" data-del-date="${escapeHtml(e.date)}" data-del-id="${escapeHtml(e.id || "")}">삭제</button>
         <div class="med-swipe-card" data-date="${escapeHtml(e.date)}">
           <div class="med-history-top">
             <span class="med-history-date">${escapeHtml(formatKoDate(e.date))}</span>
-            ${e.ref ? `<span class="med-history-ref">${escapeHtml(e.ref)}</span>` : ""}
+            <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+              ${showAuthor ? `<span class="med-history-author">${escapeHtml(e.isMine ? `${e.authorName || "나"} (나)` : (e.authorName || "친구"))}</span>` : ""}
+              ${e.ref ? `<span class="med-history-ref">${escapeHtml(e.ref)}</span>` : ""}
+            </span>
           </div>
           <p class="med-history-text">${escapeHtml(e.text)}</p>
         </div>
       </div>
     `).join("");
 
-    function deleteMedByDate(dt) {
+    function deleteMedEntry(dt, id) {
+      if (isCloud()) {
+        const target = id ? cloud.meditations.find(m => m.id === id) : null;
+        if (!target) return;
+        if (cloud.role === "student" && target.ownerId !== cloud.user.id) {
+          showToast("본인 묵상만 삭제할 수 있어요");
+          return;
+        }
+        cloud.sb.from("meditations").delete().eq("id", target.id).then(res => {
+          if (res && res.error) { handleCloudError(res.error, "묵상 삭제"); return; }
+          cloud.meditations = cloud.meditations.filter(m => m.id !== target.id);
+          renderMeditation();
+          showToast("묵상 기록을 삭제했어요");
+        }).catch(err => handleCloudError(err, "묵상 삭제"));
+        return;
+      }
       localStorage.removeItem(PREFIX_MED + dt);
       localStorage.removeItem(PREFIX_MEDREF + dt);
       renderMeditation();
@@ -4654,7 +4919,7 @@ button:active {
     hList.querySelectorAll(".med-swipe-del-bg").forEach(btn => {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        deleteMedByDate(btn.dataset.delDate);
+        deleteMedEntry(btn.dataset.delDate, btn.dataset.delId || "");
       });
     });
 
@@ -4720,6 +4985,7 @@ button:active {
   }
 
   function openAddMember() {
+    if (isCloudStudent()) { showToast("선생님만 학생을 추가할 수 있어요"); return; }
     document.getElementById("memberModalTitle").textContent = "학생 추가";
     document.getElementById("editMemberId").value = "";
     document.getElementById("memberNameInput").value = "";
@@ -4756,12 +5022,22 @@ button:active {
   // ---- Prayer Modals ----
   function populateAuthorSelect(selectedName) {
     const sel = document.getElementById("prayerAuthorSelect");
+    const customWrap = document.getElementById("customAuthorWrap");
+    if (isCloud()) {
+      // 클라우드 모드: RLS상 기도제목은 본인 소유만 만들 수 있어 이름은 계정 표시 이름으로 고정
+      const nm = selectedName || cloud.displayName || "나";
+      sel.innerHTML = `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}</option>`;
+      sel.disabled = true;
+      customWrap.style.display = "none";
+      document.getElementById("customAuthorInput").value = "";
+      return;
+    }
+    sel.disabled = false;
     const members = getMembers();
     const opts = members.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}${m.group ? ` (${escapeHtml(m.group)})` : ""}</option>`);
     opts.push(`<option value="__custom__">직접 입력 / 익명</option>`);
     sel.innerHTML = opts.join("");
 
-    const customWrap = document.getElementById("customAuthorWrap");
     const customInput = document.getElementById("customAuthorInput");
 
     if (selectedName && members.some(m => m.name === selectedName)) {
@@ -4929,7 +5205,7 @@ button:active {
 
   // Member form
   document.getElementById("memberPhoneInput").addEventListener("input", (e) => syncCallLink(e.target.value));
-  document.getElementById("memberForm").addEventListener("submit", (e) => {
+  document.getElementById("memberForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const editId = document.getElementById("editMemberId").value;
     const name = document.getElementById("memberNameInput").value.trim();
@@ -4940,6 +5216,33 @@ button:active {
     const exam = document.getElementById("memberExamInput").value.trim();
     const memo = document.getElementById("memberMemoInput").value.trim();
     if (!name) return;
+
+    if (isCloud()) {
+      if (!isTeacherRole()) { showToast("선생님만 학생 정보를 저장할 수 있어요"); return; }
+      const payload = {
+        name,
+        grade_group: group,
+        phone,
+        birthday: birthday || null,
+        contact_hours: contactTime,
+        exam_period: exam,
+        memo
+      };
+      try {
+        let res;
+        if (editId) {
+          res = await cloud.sb.from("students").update(payload).eq("id", editId).select().maybeSingle();
+        } else {
+          res = await cloud.sb.from("students").insert(payload).select().maybeSingle();
+        }
+        if (res.error) { handleCloudError(res.error, "학생 저장"); return; }
+        if (res.data) localStorage.setItem(PREFIX_MEM + res.data.id, JSON.stringify(mapStudentRow(res.data)));
+      } catch (err) { handleCloudError(err, "학생 저장"); return; }
+      closeModal("memberModal");
+      if (currentTab === "attendance") renderAttendance(); else renderCurrentTab();
+      showToast(editId ? "학생 정보를 저장했어요" : `${name} 학생을 추가했어요`);
+      return;
+    }
 
     if (editId) {
       const raw = localStorage.getItem(PREFIX_MEM + editId);
@@ -4972,7 +5275,20 @@ button:active {
     if (!raw) return;
     const m = JSON.parse(raw);
     closeModal("memberModal");
-    askConfirm("학생 삭제", `"${m.name}" 학생을 명단에서 삭제할까요?`, () => {
+    askConfirm("학생 삭제", `"${m.name}" 학생을 명단에서 삭제할까요?`, async () => {
+      if (isCloud()) {
+        if (!isTeacherRole()) { showToast("선생님만 학생을 삭제할 수 있어요"); return; }
+        try {
+          const res = await cloud.sb.from("students").delete().eq("id", id);
+          if (res.error) { handleCloudError(res.error, "학생 삭제"); return; }
+        } catch (err) { handleCloudError(err, "학생 삭제"); return; }
+        const toDel = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(PREFIX_ATT) && k.endsWith(":" + id)) toDel.push(k);
+        }
+        toDel.forEach(k => localStorage.removeItem(k));
+      }
       localStorage.removeItem(PREFIX_MEM + id);
       renderAttendance();
       showToast("명단에서 삭제했어요");
@@ -4998,7 +5314,7 @@ button:active {
     btn.addEventListener("click", () => setModalStatus(btn.dataset.status));
   });
 
-  document.getElementById("prayerForm").addEventListener("submit", (e) => {
+  document.getElementById("prayerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const editId = document.getElementById("editPrayerId").value;
     const selVal = document.getElementById("prayerAuthorSelect").value;
@@ -5008,6 +5324,54 @@ button:active {
     const text = document.getElementById("prayerTextInput").value.trim();
     const note = document.getElementById("prayerNoteInput").value.trim();
     if (!text) return;
+
+    if (isCloud()) {
+      try {
+        if (editId) {
+          const curRaw = localStorage.getItem(PREFIX_PRAY + editId);
+          const cur = curRaw ? JSON.parse(curRaw) : null;
+          if (isCloudStudent() && cur && cur.ownerId && cur.ownerId !== cloud.user.id) {
+            showToast("본인 기도제목만 수정할 수 있어요");
+            return;
+          }
+          const res = await cloud.sb.from("prayers")
+            .update({ title: text, status: cloudStatus(modalPrayerStatus), answer_note: note, updated_at: new Date().toISOString() })
+            .eq("id", editId);
+          if (res.error) { handleCloudError(res.error, "기도 수정"); return; }
+          const obj = Object.assign({}, cur || {}, {
+            id: editId,
+            text,
+            status: modalPrayerStatus,
+            note,
+            updatedAt: Date.now()
+          });
+          if (!obj.authorName) obj.authorName = cloud.displayName || "익명";
+          if (!obj.date) obj.date = todayISO();
+          localStorage.setItem(PREFIX_PRAY + editId, JSON.stringify(obj));
+        } else {
+          const res = await cloud.sb.from("prayers")
+            .insert({ owner_id: cloud.user.id, title: text, status: cloudStatus(modalPrayerStatus), answer_note: note })
+            .select()
+            .maybeSingle();
+          if (res.error) { handleCloudError(res.error, "기도 추가"); return; }
+          const row = res.data || {};
+          const obj = mapPrayerRow({
+            id: row.id || uid("p"),
+            owner_id: row.owner_id || cloud.user.id,
+            title: row.title || text,
+            status: row.status || cloudStatus(modalPrayerStatus),
+            answer_note: row.answer_note != null ? row.answer_note : note,
+            created_at: row.created_at || new Date().toISOString(),
+            updated_at: row.updated_at || new Date().toISOString()
+          }, { [cloud.user.id]: cloud.displayName }, cloud.user.id);
+          localStorage.setItem(PREFIX_PRAY + obj.id, JSON.stringify(obj));
+        }
+      } catch (err) { handleCloudError(err, "기도 저장"); return; }
+      closeModal("prayerModal");
+      renderPrayers();
+      showToast(editId ? "기도제목을 수정했어요" : "기도제목을 추가했어요");
+      return;
+    }
 
     if (editId) {
       const raw = localStorage.getItem(PREFIX_PRAY + editId);
@@ -5034,7 +5398,13 @@ button:active {
   document.getElementById("deletePrayerBtn").addEventListener("click", () => {
     const id = document.getElementById("editPrayerId").value;
     closeModal("prayerModal");
-    askConfirm("기도제목 삭제", "이 기도제목을 삭제할까요?", () => {
+    askConfirm("기도제목 삭제", "이 기도제목을 삭제할까요?", async () => {
+      if (isCloud()) {
+        try {
+          const res = await cloud.sb.from("prayers").delete().eq("id", id);
+          if (res.error) { handleCloudError(res.error, "기도 삭제"); return; }
+        } catch (err) { handleCloudError(err, "기도 삭제"); return; }
+      }
       localStorage.removeItem(PREFIX_PRAY + id);
       renderPrayers();
       showToast("기도제목을 삭제했어요");
@@ -5353,7 +5723,7 @@ button:active {
         const ta = document.getElementById("noticeBodyInput");
         const cur = ta.value.trim();
         ta.value = cur ? `${cur}\n\n${msg}` : msg;
-        localStorage.setItem(KEY_NOTICE_BODY, ta.value);
+        saveNoticeBody(ta.value);
         showToast("생일 축하 문구를 본문에 넣었어요");
       });
     });
@@ -5423,7 +5793,7 @@ button:active {
     const ta = document.getElementById("noticeBodyInput");
     const cur = ta.value.trim();
     ta.value = cur ? `${cur}\n\n${block}` : block;
-    localStorage.setItem(KEY_NOTICE_BODY, ta.value);
+    saveNoticeBody(ta.value);
     showToast(`"${ev.title}" 일정을 본문에 넣었어요`);
   }
 
@@ -5459,6 +5829,7 @@ button:active {
   }
 
   function openAddEvent(prefillDate) {
+    if (isCloudStudent()) { showToast("선생님만 행사를 등록할 수 있어요"); return; }
     document.getElementById("eventModalTitle").textContent = "행사 등록";
     document.getElementById("editEventId").value = "";
     document.getElementById("evtTitleInput").value = "";
@@ -5521,7 +5892,7 @@ button:active {
   document.getElementById("evtEndDateInput").addEventListener("change", updateEvtDatePreview);
   document.getElementById("evtEndTimeInput").addEventListener("change", updateEvtDatePreview);
 
-  document.getElementById("eventForm").addEventListener("submit", (e) => {
+  document.getElementById("eventForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const editId = document.getElementById("editEventId").value;
     const title = document.getElementById("evtTitleInput").value.trim();
@@ -5539,6 +5910,39 @@ button:active {
       return;
     }
 
+    if (isCloud()) {
+      if (!isTeacherRole()) { showToast("선생님만 행사를 등록할 수 있어요"); return; }
+      const finalEnd = (multiDay && endDate) ? endDate : date;
+      const payload = {
+        title,
+        start_date: date,
+        start_time: time || "",
+        end_date: finalEnd,
+        end_time: (multiDay && endTime) ? endTime : "",
+        location: place,
+        fee,
+        memo
+      };
+      try {
+        let res;
+        if (editId) {
+          res = await cloud.sb.from("events").update(payload).eq("id", editId).select().maybeSingle();
+        } else {
+          res = await cloud.sb.from("events").insert(Object.assign({ created_by: cloud.user.id }, payload)).select().maybeSingle();
+        }
+        if (res.error) { handleCloudError(res.error, "행사 저장"); return; }
+        if (res.data) localStorage.setItem(PREFIX_EVT + res.data.id, JSON.stringify(mapEventRow(res.data)));
+      } catch (err) { handleCloudError(err, "행사 저장"); return; }
+      evtCalSelectedDate = date;
+      const dObj = dateFromISO(date);
+      evtCalYear = dObj.getFullYear();
+      evtCalMonth = dObj.getMonth();
+      closeModal("eventModal");
+      renderNotice();
+      showToast(editId ? "행사를 수정했어요" : "행사를 등록했어요");
+      return;
+    }
+
     const id = editId || uid("ev");
     localStorage.setItem(PREFIX_EVT + id, JSON.stringify({ id, title, multiDay, date, time, endDate, endTime, place, fee, memo }));
     evtCalSelectedDate = date;
@@ -5553,7 +5957,14 @@ button:active {
   document.getElementById("deleteEventBtn").addEventListener("click", () => {
     const id = document.getElementById("editEventId").value;
     closeModal("eventModal");
-    askConfirm("행사 삭제", "이 행사를 삭제할까요?", () => {
+    askConfirm("행사 삭제", "이 행사를 삭제할까요?", async () => {
+      if (isCloud()) {
+        if (!isTeacherRole()) { showToast("선생님만 행사를 삭제할 수 있어요"); return; }
+        try {
+          const res = await cloud.sb.from("events").delete().eq("id", id);
+          if (res.error) { handleCloudError(res.error, "행사 삭제"); return; }
+        } catch (err) { handleCloudError(err, "행사 삭제"); return; }
+      }
       localStorage.removeItem(PREFIX_EVT + id);
       renderNotice();
       showToast("행사를 삭제했어요");
@@ -5562,13 +5973,14 @@ button:active {
 
   // Notice editor & quick verified date/time helper
   document.getElementById("noticeBodyInput").addEventListener("input", (e) => {
-    localStorage.setItem(KEY_NOTICE_BODY, e.target.value);
+    saveNoticeBody(e.target.value);
   });
   document.getElementById("clearNoticeBtn").addEventListener("click", () => {
     if (!document.getElementById("noticeBodyInput").value.trim()) return;
     askConfirm("광고 본문 초기화", "작성 중인 광고 본문을 모두 지울까요?", () => {
+      if (isCloudStudent()) return;
       document.getElementById("noticeBodyInput").value = "";
-      localStorage.removeItem(KEY_NOTICE_BODY);
+      saveNoticeBody("");
       showToast("본문을 비웠어요");
     }, "비우기");
   });
@@ -5591,7 +6003,7 @@ button:active {
     const ta = document.getElementById("noticeBodyInput");
     const cur = ta.value;
     ta.value = cur ? `${cur}${cur.endsWith("\n") ? "" : " "}${str}` : str;
-    localStorage.setItem(KEY_NOTICE_BODY, ta.value);
+    saveNoticeBody(ta.value);
     showToast(`"${str}" 넣었어요`);
   });
 
@@ -5627,6 +6039,7 @@ button:active {
       document.getElementById(`cfgTitle${cap}`).value = t.title;
       document.getElementById(`cfgSub${cap}`).value = t.sub;
     });
+    updateAccountBlock();
     openModal("settingsModal");
   }
 
@@ -5705,7 +6118,9 @@ button:active {
 
   // Top Header & Bottom Tab Bar horizontal swipe to switch tabs
   (function wireTabSwipe() {
-    const order = ["attendance", "prayer", "word", "notice"];
+    function tabOrder() {
+      return isCloudStudent() ? ["prayer", "word", "notice"] : ["attendance", "prayer", "word", "notice"];
+    }
     function attachSwipe(el) {
       if (!el) return;
       let sx = 0, sy = 0, active = false;
@@ -5721,7 +6136,9 @@ button:active {
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const order = tabOrder();
           const curIdx = order.indexOf(currentTab);
+          if (curIdx < 0) return;
           if (dx < 0 && curIdx < order.length - 1) currentTab = order[curIdx + 1];
           else if (dx > 0 && curIdx > 0) currentTab = order[curIdx - 1];
           else return;
@@ -5839,9 +6256,58 @@ button:active {
     sessionStorage.setItem("ui:wordsub", "bible");
     renderWordSub();
   });
-  document.getElementById("saveReflectionBtn").addEventListener("click", () => {
+  document.getElementById("saveReflectionBtn").addEventListener("click", async () => {
     const val = document.getElementById("dailyReflectionInput").value.trim();
     const ref = document.getElementById("medRefInput").value.trim();
+
+    if (isCloud()) {
+      const uid = cloud.user.id;
+      const existing = getMyCloudMeditation(currentMedDate);
+      try {
+        if (!val) {
+          if (existing) {
+            const del = await cloud.sb.from("meditations").delete().eq("id", existing.id);
+            if (del.error) { handleCloudError(del.error, "묵상 삭제"); return; }
+            cloud.meditations = cloud.meditations.filter(m => m.id !== existing.id);
+            renderMeditation();
+            showToast("묵상 기록을 지웠어요");
+          } else {
+            showToast("묵상 내용을 적어 주세요");
+          }
+          return;
+        }
+        if (existing) {
+          const res = await cloud.sb.from("meditations")
+            .update({ content: val, passage_ref: ref, updated_at: new Date().toISOString() })
+            .eq("id", existing.id);
+          if (res.error) { handleCloudError(res.error, "묵상 저장"); return; }
+          existing.text = val;
+          existing.ref = ref;
+          existing.updatedAt = Date.now();
+        } else {
+          const res = await cloud.sb.from("meditations")
+            .insert({ owner_id: uid, meditation_date: currentMedDate, passage_ref: ref, content: val })
+            .select()
+            .maybeSingle();
+          if (res.error) { handleCloudError(res.error, "묵상 저장"); return; }
+          const row = res.data || {};
+          cloud.meditations.push({
+            id: row.id || ("tmp_" + Date.now()),
+            ownerId: row.owner_id || uid,
+            authorName: cloud.displayName || "나",
+            date: row.meditation_date || currentMedDate,
+            ref: row.passage_ref != null ? row.passage_ref : ref,
+            text: row.content || val,
+            createdAt: Date.parse(row.created_at) || Date.now(),
+            updatedAt: Date.now()
+          });
+        }
+      } catch (err) { handleCloudError(err, "묵상 저장"); return; }
+      renderMeditation();
+      showToast("오늘의 묵상을 저장했어요");
+      return;
+    }
+
     if (val) localStorage.setItem(PREFIX_MED + currentMedDate, val);
     else localStorage.removeItem(PREFIX_MED + currentMedDate);
     if (ref) localStorage.setItem(PREFIX_MEDREF + currentMedDate, ref);
@@ -5850,13 +6316,939 @@ button:active {
     showToast("오늘의 묵상을 저장했어요");
   });
 
+  // ============================================================
+  // Cloud Sync (Supabase) — 하나의 주소로 선생님·학생 실시간 공유
+  // 로그인 전(오프라인)에는 기존 localStorage 동작을 그대로 유지하고,
+  // 로그인하면 같은 localStorage 키를 클라우드 데이터의 거울(mirror)로 사용한다.
+  // ============================================================
+  const SUPABASE_URL = "https://fisxfzhmuhzufrdmgvvt.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M2_I9adRkpU_-IxL4jmfPA_e4BzL-Xn";
+  const KEY_CLOUD_ACTIVE = "cloud:active_v1";
+  const KEY_CLOUD_BACKUP = "cloud:backup_v1";
+  const KEY_CLOUD_PENDING_NAME = "cloud:pendingName";
+  const SCHEMA_MISSING_MSG = "아직 DB 테이블이 생성되지 않았어요. Supabase SQL Editor에서 supabase_schema.sql을 실행해 주세요.";
+  const MIRROR_PREFIXES = [PREFIX_MEM, PREFIX_ATT, PREFIX_PRAY, PREFIX_MED, PREFIX_MEDREF, PREFIX_CHREAD, "evt:", "notice:body"];
+  const NOTICE_PLACEHOLDER_EDIT = "[청소년부 주간 광고]\n이번 주 주일 예배와 행사를 안내합니다!\n\n위에서 행사를 선택해 '본문에 넣기'를 누르면 날짜·요일·시간·장소·회비가 자동으로 들어가요.";
+  const NOTICE_PLACEHOLDER_STUDENT = "선생님이 올린 광고가 아직 없어요.";
+
+  const cloud = {
+    sb: null,
+    available: false,
+    user: null,
+    profile: null,
+    role: null,
+    displayName: "",
+    email: "",
+    active: false,
+    schemaMissing: false,
+    meditations: [],
+    channel: null,
+    pollTimer: null,
+    refreshing: false,
+    refreshQueued: false,
+    forceQueued: false,
+    lastPullAt: 0,
+    noticeTimer: null
+  };
+  let cloudEnterPromise = null;
+  let cloudRefreshTimer = null;
+  let medAuthorFilter = sessionStorage.getItem("ui:medauthor") || "__all__";
+  let authMode = "login";
+
+  function isCloud() { return Boolean(cloud.active && cloud.user); }
+  function isTeacherRole() { return isCloud() && cloud.role === "teacher"; }
+  function isCloudStudent() { return isCloud() && cloud.role === "student"; }
+  function shortName(n) { const s = String(n || ""); return s.length > 7 ? s.slice(0, 6) + "…" : s; }
+
+  function isMissingTableError(err) {
+    if (!err) return false;
+    const code = String(err.code || "");
+    const msg = String(err.message || err.details || err.hint || "");
+    return code === "42P01" || code === "PGRST205" || code === "PGRST202" ||
+      /Could not find the table|relation .* does not exist|schema cache/i.test(msg);
+  }
+  function isDuplicateError(err) {
+    if (!err) return false;
+    const code = String(err.code || "");
+    const msg = String(err.message || "");
+    return code === "23505" || /duplicate key|already exists/i.test(msg);
+  }
+  function cloudStatus(localSt) {
+    const s = String(localSt || "wait").toLowerCase();
+    return s === "yes" ? "Yes" : s === "no" ? "No" : "Wait";
+  }
+  function showCloudBanner(msg, ok) {
+    const box = document.getElementById("cloudNotice");
+    const txt = document.getElementById("cloudNoticeText");
+    if (!box || !txt) return;
+    if (!msg) { box.style.display = "none"; return; }
+    txt.textContent = msg;
+    box.style.display = "block";
+    box.classList.toggle("ok", Boolean(ok));
+  }
+  function handleCloudError(err, label) {
+    console.warn("[cloud]", label || "", err);
+    if (isMissingTableError(err)) {
+      cloud.schemaMissing = true;
+      showCloudBanner(SCHEMA_MISSING_MSG + " (실행 후 설정의 '🔄 클라우드 새로고침'을 눌러 주세요.)");
+      showToast("DB 테이블이 아직 없어요. supabase_schema.sql을 실행해 주세요.", 3200);
+      updateAccountBlock();
+      return;
+    }
+    const msg = (err && (err.message || err.error_description || err.msg)) || "네트워크 오류";
+    showToast(`${label || "클라우드"} 실패: ${String(msg).slice(0, 60)}`, 3000);
+  }
+
+  function snapshotLocalMirror() {
+    const snap = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k === KEY_SEEDED || MIRROR_PREFIXES.some(p => k.startsWith(p))) snap[k] = localStorage.getItem(k);
+    }
+    return snap;
+  }
+  function wipeMirrorKeys() {
+    const del = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k === KEY_SEEDED || MIRROR_PREFIXES.some(p => k.startsWith(p))) del.push(k);
+    }
+    del.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(KEY_SEEDED, "1"); // 클라우드 거울 상태에서는 예시 데이터 재생성 방지
+  }
+  function clearPrefix(prefix) {
+    const del = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) del.push(k);
+    }
+    del.forEach(k => localStorage.removeItem(k));
+  }
+
+  function mapStudentRow(s) {
+    return {
+      id: s.id,
+      name: s.name || "",
+      group: s.grade_group || "",
+      phone: s.phone || "",
+      birthday: s.birthday || "",
+      contactTime: s.contact_hours || "",
+      exam: s.exam_period || "",
+      memo: s.memo || "",
+      profileId: s.profile_id || null,
+      createdAt: Date.parse(s.created_at) || 0
+    };
+  }
+  function mapPrayerRow(p, names, uid) {
+    return {
+      id: p.id,
+      ownerId: p.owner_id,
+      authorName: names[p.owner_id] || (p.owner_id === uid ? cloud.displayName : "친구"),
+      text: p.title || "",
+      status: String(p.status || "Wait").toLowerCase(),
+      note: p.answer_note || "",
+      date: String(p.created_at || "").slice(0, 10),
+      createdAt: Date.parse(p.created_at) || 0,
+      updatedAt: Date.parse(p.updated_at) || 0
+    };
+  }
+  function mapEventRow(ev) {
+    const multi = Boolean(ev.end_date && ev.start_date && ev.end_date > ev.start_date);
+    return {
+      id: ev.id,
+      title: ev.title || "",
+      multiDay: multi,
+      date: ev.start_date || "",
+      time: ev.start_time || "",
+      endDate: ev.end_date || ev.start_date || "",
+      endTime: ev.end_time || "",
+      place: ev.location || "",
+      fee: ev.fee || "",
+      memo: ev.memo || ""
+    };
+  }
+
+  function pendingDisplayName() {
+    return localStorage.getItem(KEY_CLOUD_PENDING_NAME) ||
+      (cloud.user && cloud.user.user_metadata && cloud.user.user_metadata.display_name) ||
+      String(cloud.email || "").split("@")[0] || "이름없음";
+  }
+
+  function isUserEditing() {
+    if (document.querySelector(".modal-backdrop.open")) return true;
+    const el = document.activeElement;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return true;
+    return false;
+  }
+
+  // ---- Auth ----
+  function initCloud() {
+    const lib = window.supabase;
+    if (!lib || typeof lib.createClient !== "function") {
+      cloud.available = false;
+      return;
+    }
+    try {
+      cloud.sb = lib.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      cloud.available = true;
+    } catch (e) {
+      console.warn("[cloud] init failed", e);
+      return;
+    }
+    cloud.sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setTimeout(() => { if (cloud.active) exitCloud(); }, 0);
+      } else if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session && session.user) {
+        setTimeout(() => { enterCloud(session); }, 0);
+      }
+    });
+    cloud.sb.auth.getSession().then((res) => {
+      const session = res && res.data && res.data.session;
+      if (session && session.user) {
+        enterCloud(session);
+      } else if (localStorage.getItem(KEY_CLOUD_ACTIVE)) {
+        // 이전 클라우드 세션이 로그아웃 없이 끝난 경우: 내 기기 데이터 복원
+        exitCloud({ silent: true });
+      }
+    }).catch((e) => console.warn("[cloud] getSession", e));
+
+    cloud.pollTimer = setInterval(() => {
+      if (cloud.active && document.visibilityState === "visible") scheduleRefresh(0);
+    }, 20000);
+    document.addEventListener("visibilitychange", () => {
+      if (cloud.active && document.visibilityState === "visible" && Date.now() - cloud.lastPullAt > 2500) scheduleRefresh(0);
+    });
+    window.addEventListener("focus", () => {
+      if (cloud.active && Date.now() - cloud.lastPullAt > 2500) scheduleRefresh(0);
+    });
+  }
+
+  function enterCloud(session) {
+    if (!cloud.sb || !session || !session.user) return Promise.resolve();
+    if (cloud.active && cloud.user && cloud.user.id === session.user.id) return Promise.resolve();
+    if (cloudEnterPromise) return cloudEnterPromise;
+    cloudEnterPromise = doEnterCloud(session).catch((e) => {
+      console.warn("[cloud] enter failed", e);
+      handleCloudError(e, "로그인");
+    }).finally(() => { cloudEnterPromise = null; });
+    return cloudEnterPromise;
+  }
+
+  async function doEnterCloud(session) {
+    const user = session.user;
+    if (!localStorage.getItem(KEY_CLOUD_ACTIVE)) {
+      try { localStorage.setItem(KEY_CLOUD_BACKUP, JSON.stringify(snapshotLocalMirror())); } catch (e) {}
+      localStorage.setItem(KEY_CLOUD_ACTIVE, "1");
+    }
+    cloud.user = user;
+    cloud.email = user.email || "";
+    cloud.role = "student";
+    cloud.displayName = pendingDisplayName();
+    cloud.active = true;
+    cloud.schemaMissing = false;
+    cloud.meditations = [];
+    if (cloud.channel && cloud.sb) {
+      try { cloud.sb.removeChannel(cloud.channel); } catch (e) {}
+      cloud.channel = null;
+    }
+    wipeMirrorKeys();
+    applyRoleUI();
+    await pullAll({ force: true });
+    if (!cloud.schemaMissing) {
+      showToast(cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName} 계정으로 연결됐어요` : `🌱 학생 · ${cloud.displayName} 계정으로 연결됐어요`, 2400);
+    }
+  }
+
+  function exitCloud(opts) {
+    const wasActive = cloud.active;
+    if (cloudRefreshTimer) { clearTimeout(cloudRefreshTimer); cloudRefreshTimer = null; }
+    if (cloud.noticeTimer) { clearTimeout(cloud.noticeTimer); cloud.noticeTimer = null; }
+    if (cloud.channel && cloud.sb) {
+      try { cloud.sb.removeChannel(cloud.channel); } catch (e) {}
+    }
+    cloud.channel = null;
+    cloud.active = false;
+    cloud.user = null;
+    cloud.profile = null;
+    cloud.role = null;
+    cloud.displayName = "";
+    cloud.email = "";
+    cloud.schemaMissing = false;
+    cloud.meditations = [];
+    cloud.refreshing = false;
+    cloud.refreshQueued = false;
+
+    localStorage.removeItem(KEY_CLOUD_ACTIVE);
+    wipeMirrorKeys();
+    let backup = null;
+    try { backup = JSON.parse(localStorage.getItem(KEY_CLOUD_BACKUP) || "null"); } catch (e) { backup = null; }
+    if (backup && typeof backup === "object") {
+      localStorage.removeItem(KEY_SEEDED);
+      Object.keys(backup).forEach(k => {
+        if (backup[k] != null) {
+          try { localStorage.setItem(k, backup[k]); } catch (e) {}
+        }
+      });
+    }
+    if (!backup) localStorage.removeItem(KEY_SEEDED);
+    localStorage.removeItem(KEY_CLOUD_BACKUP);
+
+    showCloudBanner("");
+    applyRoleUI();
+    renderCurrentTab();
+    if (wasActive && !(opts && opts.silent)) showToast("로그아웃했어요. 내 기기 모드로 돌아왔어요", 2400);
+  }
+
+  async function doSignOut() {
+    try { if (cloud.sb) await cloud.sb.auth.signOut(); } catch (e) { console.warn(e); }
+    if (cloud.active) exitCloud();
+    closeModal("settingsModal");
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === "signup" ? "signup" : "login";
+    document.querySelectorAll("#authModeTabs .seg-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.authmode === authMode);
+    });
+    document.getElementById("authNameField").style.display = authMode === "signup" ? "block" : "none";
+    document.getElementById("authNameInput").required = authMode === "signup";
+    document.getElementById("authSubmitBtn").textContent = authMode === "signup" ? "회원가입" : "로그인";
+    document.getElementById("authPasswordInput").setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+    showAuthMessage("");
+  }
+  function showAuthMessage(msg) {
+    const el = document.getElementById("authMessage");
+    if (!el) return;
+    if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+    el.style.display = "block";
+    el.textContent = msg;
+  }
+  function openAuthModal(mode) {
+    if (!cloud.available || !cloud.sb) {
+      showToast("로그인 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", 2600);
+      return;
+    }
+    document.getElementById("authEmailInput").value = "";
+    document.getElementById("authPasswordInput").value = "";
+    document.getElementById("authNameInput").value = "";
+    setAuthMode(mode || "login");
+    openModal("authModal");
+  }
+  function translateAuthError(err) {
+    const code = String((err && err.code) || "");
+    const msg = String((err && (err.message || err.error_description)) || "");
+    if (/Invalid login credentials/i.test(msg)) return "이메일 또는 비밀번호가 올바르지 않아요.";
+    if (/Email not confirmed/i.test(msg) || code === "email_not_confirmed") return "이메일 확인 링크를 먼저 눌러 주세요. 메일함(스팸함 포함)을 확인해 주세요.";
+    if (/User already registered|already been registered/i.test(msg)) return "이미 가입된 이메일이에요. '로그인'에서 들어와 주세요.";
+    if (/Password should be at least|password.*6/i.test(msg)) return "비밀번호는 6자 이상으로 정해 주세요.";
+    if (/Unable to validate email|invalid email/i.test(msg)) return "이메일 주소 형식을 확인해 주세요.";
+    if (/rate limit|too many/i.test(msg)) return "잠시 후 다시 시도해 주세요. (요청이 너무 많아요)";
+    if (/Failed to fetch|NetworkError|network/i.test(msg)) return "인터넷 연결을 확인하고 다시 시도해 주세요.";
+    return msg || "잠시 후 다시 시도해 주세요.";
+  }
+
+  // ---- Pull & Mirror ----
+  function applyCloudMirror(d) {
+    const uid = cloud.user.id;
+
+    if (!d.students.error) {
+      clearPrefix(PREFIX_MEM);
+      (d.students.data || []).forEach(s => {
+        localStorage.setItem(PREFIX_MEM + s.id, JSON.stringify(mapStudentRow(s)));
+      });
+    }
+    if (!d.attendance.error) {
+      clearPrefix(PREFIX_ATT);
+      (d.attendance.data || []).forEach(a => {
+        if (a && a.student_id && a.sunday_date && a.status) {
+          localStorage.setItem(`${PREFIX_ATT}${a.sunday_date}:${a.student_id}`, a.status);
+        }
+      });
+    }
+    if (!d.prayers.error) {
+      clearPrefix(PREFIX_PRAY);
+      (d.prayers.data || []).forEach(p => {
+        const obj = mapPrayerRow(p, d.names, uid);
+        localStorage.setItem(PREFIX_PRAY + obj.id, JSON.stringify(obj));
+      });
+    }
+    if (!d.meditations.error) {
+      cloud.meditations = (d.meditations.data || []).map(m => ({
+        id: m.id,
+        ownerId: m.owner_id,
+        authorName: d.names[m.owner_id] || (m.owner_id === uid ? cloud.displayName : "친구"),
+        date: m.meditation_date || "",
+        ref: m.passage_ref || "",
+        text: m.content || "",
+        createdAt: Date.parse(m.created_at) || 0,
+        updatedAt: Date.parse(m.updated_at) || 0
+      }));
+    }
+    if (!d.reading.error) {
+      clearPrefix(PREFIX_CHREAD);
+      (d.reading.data || []).forEach(r => {
+        localStorage.setItem(`${PREFIX_CHREAD}${r.book_idx}:${r.chapter_idx}`, "1");
+      });
+    }
+    if (!d.events.error) {
+      clearPrefix("evt:");
+      (d.events.data || []).forEach(ev => {
+        const obj = mapEventRow(ev);
+        localStorage.setItem("evt:" + obj.id, JSON.stringify(obj));
+      });
+    }
+    if (!d.notices.error) {
+      const body = (d.notices.data && d.notices.data.body) || "";
+      const ta = document.getElementById("noticeBodyInput");
+      const editing = ta && document.activeElement === ta;
+      if (!editing) {
+        if (body) localStorage.setItem(KEY_NOTICE_BODY, body);
+        else localStorage.removeItem(KEY_NOTICE_BODY);
+      }
+    }
+  }
+
+  async function pullAll(opts) {
+    if (!isCloud() || !cloud.sb) return;
+    if (cloud.refreshing) {
+      cloud.refreshQueued = true;
+      if (opts && opts.force) cloud.forceQueued = true;
+      return;
+    }
+    cloud.refreshing = true;
+    const uid = cloud.user.id;
+    try {
+      let anyMissing = false;
+      const capture = (r) => {
+        if (r && r.error) {
+          if (isMissingTableError(r.error)) anyMissing = true;
+          else console.warn("[cloud] query error", r.error);
+        }
+        return r || { data: null, error: null };
+      };
+
+      // 1) profile (first login: create default student profile)
+      let prof = null;
+      {
+        const r = await cloud.sb.from("profiles").select("id,display_name,role").eq("id", uid).maybeSingle();
+        if (r.error) {
+          capture(r);
+        } else if (r.data) {
+          prof = r.data;
+        } else {
+          const nm = pendingDisplayName();
+          const ir = await cloud.sb.from("profiles").insert({ id: uid, display_name: nm, role: "student" }).select("id,display_name,role").maybeSingle();
+          if (ir.error) {
+            if (isDuplicateError(ir.error)) {
+              const rr = await cloud.sb.from("profiles").select("id,display_name,role").eq("id", uid).maybeSingle();
+              if (!rr.error) prof = rr.data;
+            } else {
+              capture(ir);
+            }
+          } else {
+            prof = ir.data;
+            localStorage.removeItem(KEY_CLOUD_PENDING_NAME);
+          }
+        }
+      }
+      if (prof) {
+        cloud.profile = prof;
+        cloud.role = prof.role === "teacher" ? "teacher" : "student";
+        cloud.displayName = prof.display_name || pendingDisplayName();
+      } else if (!cloud.role) {
+        cloud.role = "student";
+        cloud.displayName = pendingDisplayName();
+      }
+
+      const role = cloud.role;
+      const empty = Promise.resolve({ data: [], error: null });
+      const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice] = await Promise.all([
+        cloud.sb.from("profiles").select("id,display_name"),
+        role === "teacher" ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
+        role === "teacher" ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
+        cloud.sb.from("prayers").select("id,owner_id,title,status,answer_note,created_at,updated_at").order("created_at", { ascending: false }),
+        cloud.sb.from("meditations").select("id,owner_id,meditation_date,passage_ref,content,created_at,updated_at").order("meditation_date", { ascending: false }),
+        cloud.sb.from("reading_progress").select("book_idx,chapter_idx,read_date").eq("owner_id", uid),
+        cloud.sb.from("events").select("*").order("start_date", { ascending: true }),
+        cloud.sb.from("notices").select("id,body,updated_at").eq("id", "current").maybeSingle()
+      ]);
+      [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice].forEach(capture);
+
+      const names = {};
+      (rNames.data || []).forEach(p => { names[p.id] = p.display_name; });
+      names[uid] = names[uid] || cloud.displayName;
+
+      applyCloudMirror({
+        names,
+        students: rStudents,
+        attendance: rAtt,
+        prayers: rPrayers,
+        meditations: rMed,
+        reading: rReading,
+        events: rEvents,
+        notices: rNotice
+      });
+
+      cloud.schemaMissing = anyMissing;
+      cloud.lastPullAt = Date.now();
+      applyRoleUI();
+
+      if (!cloud.schemaMissing && !cloud.channel) subscribeRealtime();
+      if (cloud.schemaMissing) {
+        showCloudBanner(SCHEMA_MISSING_MSG + " (실행 후 설정의 '🔄 클라우드 새로고침'을 눌러 주세요.)");
+      } else {
+        showCloudBanner("");
+      }
+
+      const forceRender = Boolean(opts && opts.force);
+      if (forceRender || !isUserEditing()) renderCurrentTab();
+    } catch (err) {
+      console.warn("[cloud] pullAll", err);
+      handleCloudError(err, "클라우드 동기화");
+    } finally {
+      cloud.refreshing = false;
+      if (cloud.refreshQueued) {
+        const f = cloud.forceQueued;
+        cloud.refreshQueued = false;
+        cloud.forceQueued = false;
+        setTimeout(() => pullAll({ force: f }), 80);
+      }
+    }
+  }
+
+  function scheduleRefresh(delay) {
+    clearTimeout(cloudRefreshTimer);
+    cloudRefreshTimer = setTimeout(() => {
+      cloudRefreshTimer = null;
+      pullAll({ force: false });
+    }, delay == null ? 500 : delay);
+  }
+
+  function subscribeRealtime() {
+    if (!cloud.sb || cloud.channel || cloud.schemaMissing) return;
+    try {
+      const tables = ["profiles", "students", "attendance", "prayers", "meditations", "reading_progress", "events", "notices"];
+      const ch = cloud.sb.channel("youth-group-sync");
+      tables.forEach(t => {
+        ch.on("postgres_changes", { event: "*", schema: "public", table: t }, () => scheduleRefresh(500));
+      });
+      cloud.channel = ch.subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn("[cloud] realtime channel", status, "— polling fallback is active");
+        }
+      });
+    } catch (e) {
+      console.warn("[cloud] realtime subscribe failed", e);
+    }
+  }
+
+  // ---- Role UI ----
+  function renderCurrentTab() {
+    if (isCloudStudent() && currentTab === "attendance") {
+      currentTab = "prayer";
+      sessionStorage.setItem("ui:tab", currentTab);
+    }
+    renderTabState();
+    if (currentTab === "attendance") renderAttendance();
+    else if (currentTab === "prayer") renderPrayers();
+    else if (currentTab === "notice") renderNotice();
+    else renderWordSub();
+  }
+
+  function updateAccountBlock() {
+    const off = document.getElementById("accountInfoOffline");
+    const on = document.getElementById("accountInfoOnline");
+    if (!off || !on) return;
+    const active = isCloud();
+    off.style.display = active ? "none" : "block";
+    on.style.display = active ? "block" : "none";
+    if (!active) return;
+    const who = document.getElementById("accountWho");
+    const em = document.getElementById("accountEmail");
+    const hint = document.getElementById("accountSchemaHint");
+    const up = document.getElementById("uploadLocalBtn");
+    if (who) who.textContent = cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName}` : `🌱 학생 · ${cloud.displayName}`;
+    if (em) em.textContent = cloud.email || (cloud.user && cloud.user.email) || "";
+    if (hint) hint.style.display = cloud.schemaMissing ? "block" : "none";
+    if (up) up.style.display = cloud.role === "teacher" ? "block" : "none";
+  }
+
+  function applyRoleUI() {
+    const b = document.body;
+    const active = isCloud();
+    b.classList.toggle("cloud-mode", active);
+    b.classList.toggle("offline-mode", !active);
+    b.classList.toggle("role-teacher", active && cloud.role === "teacher");
+    b.classList.toggle("role-student", active && cloud.role === "student");
+
+    const attTab = document.querySelector('.tab-item[data-tab="attendance"]');
+    if (attTab) attTab.style.display = (active && cloud.role === "student") ? "none" : "";
+    if (active && cloud.role === "student" && currentTab === "attendance") {
+      currentTab = "prayer";
+      sessionStorage.setItem("ui:tab", currentTab);
+    }
+
+    const chip = document.getElementById("cloudChipBtn");
+    if (chip) {
+      if (!active) {
+        chip.textContent = "☁️ 로그인";
+        chip.classList.remove("signed-in");
+        chip.title = "클라우드 로그인 · 회원가입";
+      } else {
+        const nm = shortName(cloud.displayName);
+        chip.textContent = cloud.role === "teacher" ? `👑 선생님 · ${nm}` : `🌱 학생 · ${nm}`;
+        chip.classList.add("signed-in");
+        chip.title = "클라우드 계정 설정 열기";
+      }
+    }
+
+    const ta = document.getElementById("noticeBodyInput");
+    if (ta) {
+      const ro = active && cloud.role === "student";
+      ta.readOnly = ro;
+      ta.placeholder = ro ? NOTICE_PLACEHOLDER_STUDENT : NOTICE_PLACEHOLDER_EDIT;
+    }
+
+    if (!active) showCloudBanner("");
+    else if (cloud.schemaMissing) showCloudBanner(SCHEMA_MISSING_MSG + " (실행 후 설정의 '🔄 클라우드 새로고침'을 눌러 주세요.)");
+
+    updateAccountBlock();
+  }
+
+  // ---- Mutations pushed to Supabase ----
+  function cloudPushAttendance(date, memId, status) {
+    if (!isCloud() || !isTeacherRole() || !cloud.sb) return;
+    let p;
+    if (status) {
+      p = cloud.sb.from("attendance").upsert(
+        { student_id: memId, sunday_date: date, status, updated_at: new Date().toISOString() },
+        { onConflict: "student_id,sunday_date" }
+      );
+    } else {
+      p = cloud.sb.from("attendance").delete().eq("student_id", memId).eq("sunday_date", date);
+    }
+    Promise.resolve(p).then(r => { if (r && r.error) handleCloudError(r.error, "출석 저장"); }).catch(e => handleCloudError(e, "출석 저장"));
+  }
+
+  function cloudSyncChapter(b, c, on) {
+    if (!isCloud() || !cloud.sb) return;
+    let p;
+    if (on) {
+      p = cloud.sb.from("reading_progress").upsert(
+        { owner_id: cloud.user.id, book_idx: b, chapter_idx: c, read_date: todayISO() },
+        { onConflict: "owner_id,book_idx,chapter_idx", ignoreDuplicates: true }
+      );
+    } else {
+      p = cloud.sb.from("reading_progress").delete().eq("owner_id", cloud.user.id).eq("book_idx", b).eq("chapter_idx", c);
+    }
+    Promise.resolve(p).then(r => { if (r && r.error) handleCloudError(r.error, "통독 기록 저장"); }).catch(e => handleCloudError(e, "통독 기록 저장"));
+  }
+
+  function cloudMarkBookRead(bIdx, total, on) {
+    if (!isCloud() || !cloud.sb) return;
+    let p;
+    if (on) {
+      const rows = [];
+      for (let c = 0; c < total; c++) {
+        rows.push({ owner_id: cloud.user.id, book_idx: bIdx, chapter_idx: c, read_date: todayISO() });
+      }
+      p = cloud.sb.from("reading_progress").upsert(rows, { onConflict: "owner_id,book_idx,chapter_idx", ignoreDuplicates: true });
+    } else {
+      p = cloud.sb.from("reading_progress").delete().eq("owner_id", cloud.user.id).eq("book_idx", bIdx);
+    }
+    Promise.resolve(p).then(r => { if (r && r.error) handleCloudError(r.error, "통독 기록 저장"); }).catch(e => handleCloudError(e, "통독 기록 저장"));
+  }
+
+  function saveNoticeBody(value) {
+    if (isCloudStudent()) return; // 학생은 광고 본문 읽기 전용
+    const v = value == null ? "" : String(value);
+    if (v) localStorage.setItem(KEY_NOTICE_BODY, v);
+    else localStorage.removeItem(KEY_NOTICE_BODY);
+    if (!isCloud() || !isTeacherRole() || !cloud.sb) return;
+    clearTimeout(cloud.noticeTimer);
+    cloud.noticeTimer = setTimeout(async () => {
+      try {
+        const res = await cloud.sb.from("notices").upsert(
+          { id: "current", body: v, updated_by: cloud.user.id, updated_at: new Date().toISOString() },
+          { onConflict: "id" }
+        );
+        if (res && res.error) handleCloudError(res.error, "광고 본문 저장");
+      } catch (e) { handleCloudError(e, "광고 본문 저장"); }
+    }, 650);
+  }
+
+  // ---- 내 기기 데이터 클라우드로 올리기 (선생님 전용 · 중복 방지) ----
+  async function cloudUploadLocalData() {
+    if (!isCloud() || !isTeacherRole()) { showToast("선생님 계정에서만 올릴 수 있어요"); return; }
+    const btn = document.getElementById("uploadLocalBtn");
+    if (btn && btn.disabled) return;
+    let snap = null;
+    try { snap = JSON.parse(localStorage.getItem(KEY_CLOUD_BACKUP) || "null"); } catch (e) { snap = null; }
+    if (!snap || typeof snap !== "object") snap = {};
+    const hasAny = Object.keys(snap).some(k => MIRROR_PREFIXES.some(p => k.startsWith(p)) && String(snap[k] || "").trim() !== "");
+    if (!hasAny) { showToast("이 기기에 올릴 로컬 데이터가 없어요", 2600); return; }
+
+    if (btn) { btn.disabled = true; btn.textContent = "⬆️ 올리는 중..."; }
+    const uid = cloud.user.id;
+    const summary = { studentsNew: 0, studentsSkipped: 0, attendance: 0, prayers: 0, meditations: 0, chapters: 0, events: 0, notice: 0 };
+    try {
+      // students
+      const localMembers = [];
+      Object.keys(snap).forEach(k => {
+        if (!k.startsWith(PREFIX_MEM)) return;
+        try { const m = JSON.parse(snap[k]); if (m && !m.sample && m.name) localMembers.push(m); } catch (e) {}
+      });
+      const exStudentsRes = await cloud.sb.from("students").select("id,name,birthday,phone");
+      if (exStudentsRes.error) { handleCloudError(exStudentsRes.error, "학생 조회"); return; }
+      const existingStudents = exStudentsRes.data || [];
+      const memIdToCloud = {};
+      localMembers.forEach(m => {
+        const match = existingStudents.find(s => s.name === m.name && ((m.birthday && s.birthday) ? s.birthday === m.birthday : true)) ||
+          existingStudents.find(s => s.name === m.name);
+        if (match) { memIdToCloud[m.id] = match.id; summary.studentsSkipped++; }
+      });
+      for (const m of localMembers) {
+        if (memIdToCloud[m.id]) continue;
+        const ins = await cloud.sb.from("students").insert({
+          name: m.name,
+          grade_group: m.group || "",
+          phone: m.phone || "",
+          birthday: m.birthday || null,
+          contact_hours: m.contactTime || "",
+          exam_period: m.exam || "",
+          memo: m.memo || ""
+        }).select("id").maybeSingle();
+        if (ins.error) { handleCloudError(ins.error, "학생 올리기"); return; }
+        if (ins.data) { memIdToCloud[m.id] = ins.data.id; summary.studentsNew++; }
+      }
+
+      // attendance
+      const attRows = [];
+      Object.keys(snap).forEach(k => {
+        const m = /^att:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(k);
+        if (!m) return;
+        const val = snap[k];
+        if (!["present", "late", "absent"].includes(val)) return;
+        const sid = memIdToCloud[m[2]];
+        if (!sid) return;
+        attRows.push({ student_id: sid, sunday_date: m[1], status: val });
+      });
+      if (attRows.length) {
+        const exAtt = await cloud.sb.from("attendance").select("student_id,sunday_date");
+        if (!exAtt.error) {
+          const seen = new Set((exAtt.data || []).map(a => a.student_id + "|" + a.sunday_date));
+          const fresh = attRows.filter(r => !seen.has(r.student_id + "|" + r.sunday_date));
+          for (let i = 0; i < fresh.length; i += 100) {
+            const chunk = fresh.slice(i, i + 100);
+            const ins = await cloud.sb.from("attendance").upsert(chunk, { onConflict: "student_id,sunday_date", ignoreDuplicates: true });
+            if (ins.error) { handleCloudError(ins.error, "출석 올리기"); break; }
+            summary.attendance += chunk.length;
+          }
+        }
+      }
+
+      // prayers (RLS: insert는 본인 소유만 허용 → 선생님 계정으로 올림)
+      const localPrayers = [];
+      Object.keys(snap).forEach(k => {
+        if (!k.startsWith(PREFIX_PRAY)) return;
+        try { const p = JSON.parse(snap[k]); if (p && !p.sample && p.text) localPrayers.push(p); } catch (e) {}
+      });
+      if (localPrayers.length) {
+        const exPray = await cloud.sb.from("prayers").select("title");
+        const seenTitles = new Set(((exPray && exPray.data) || []).map(p => String(p.title || "").trim()));
+        const fresh = localPrayers.filter(p => !seenTitles.has(String(p.text || "").trim()));
+        if (fresh.length) {
+          const rows = fresh.map(p => ({
+            owner_id: uid,
+            title: p.text,
+            status: cloudStatus(p.status),
+            answer_note: p.note || "",
+            created_at: new Date(p.createdAt || Date.now()).toISOString()
+          }));
+          const ins = await cloud.sb.from("prayers").insert(rows);
+          if (ins.error) handleCloudError(ins.error, "기도제목 올리기");
+          else summary.prayers = rows.length;
+        }
+      }
+
+      // meditations
+      const localMeds = [];
+      Object.keys(snap).forEach(k => {
+        if (!k.startsWith(PREFIX_MED)) return;
+        const date = k.slice(PREFIX_MED.length);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        const text = String(snap[k] || "").trim();
+        if (!text) return;
+        localMeds.push({ date, text, ref: String(snap[PREFIX_MEDREF + date] || "").trim() });
+      });
+      if (localMeds.length) {
+        const exMed = await cloud.sb.from("meditations").select("meditation_date").eq("owner_id", uid);
+        const seenDates = new Set(((exMed && exMed.data) || []).map(m => m.meditation_date));
+        const rows = localMeds.filter(m => !seenDates.has(m.date)).map(m => ({
+          owner_id: uid, meditation_date: m.date, passage_ref: m.ref, content: m.text
+        }));
+        if (rows.length) {
+          const ins = await cloud.sb.from("meditations").insert(rows);
+          if (ins.error) handleCloudError(ins.error, "묵상 올리기");
+          else summary.meditations = rows.length;
+        }
+      }
+
+      // reading progress
+      const chapRows = [];
+      Object.keys(snap).forEach(k => {
+        if (!k.startsWith(PREFIX_CHREAD)) return;
+        if (snap[k] !== "1") return;
+        const parts = k.slice(PREFIX_CHREAD.length).split(":");
+        const b = Number(parts[0]), c = Number(parts[1]);
+        if (!Number.isInteger(b) || b < 0 || b > 65 || !Number.isInteger(c) || c < 0) return;
+        chapRows.push({ owner_id: uid, book_idx: b, chapter_idx: c, read_date: todayISO() });
+      });
+      for (let i = 0; i < chapRows.length; i += 200) {
+        const chunk = chapRows.slice(i, i + 200);
+        const ins = await cloud.sb.from("reading_progress").upsert(chunk, { onConflict: "owner_id,book_idx,chapter_idx", ignoreDuplicates: true });
+        if (ins.error) { handleCloudError(ins.error, "통독 기록 올리기"); break; }
+        summary.chapters += chunk.length;
+      }
+
+      // events
+      const localEvts = [];
+      Object.keys(snap).forEach(k => {
+        if (!k.startsWith("evt:")) return;
+        try { const ev = JSON.parse(snap[k]); if (ev && ev.title && ev.date) localEvts.push(ev); } catch (e) {}
+      });
+      if (localEvts.length) {
+        const exEv = await cloud.sb.from("events").select("title,start_date");
+        const seenEv = new Set(((exEv && exEv.data) || []).map(e => e.title + "|" + e.start_date));
+        const rows = localEvts.filter(ev => !seenEv.has(ev.title + "|" + ev.date)).map(ev => ({
+          title: ev.title,
+          start_date: ev.date,
+          start_time: ev.time || "",
+          end_date: (ev.multiDay && ev.endDate) ? ev.endDate : ev.date,
+          end_time: (ev.multiDay && ev.endTime) ? ev.endTime : "",
+          location: ev.place || "",
+          fee: ev.fee || "",
+          memo: ev.memo || "",
+          created_by: uid
+        }));
+        if (rows.length) {
+          const ins = await cloud.sb.from("events").insert(rows);
+          if (ins.error) handleCloudError(ins.error, "행사 올리기");
+          else summary.events = rows.length;
+        }
+      }
+
+      // notice body (only when cloud notice is empty)
+      const localNotice = String(snap[KEY_NOTICE_BODY] || "").trim();
+      if (localNotice) {
+        const cur = await cloud.sb.from("notices").select("id,body").eq("id", "current").maybeSingle();
+        const cloudBody = String((cur && cur.data && cur.data.body) || "").trim();
+        if (!cloudBody) {
+          const up = await cloud.sb.from("notices").upsert({ id: "current", body: localNotice, updated_by: uid, updated_at: new Date().toISOString() }, { onConflict: "id" });
+          if (up.error) handleCloudError(up.error, "광고 본문 올리기");
+          else summary.notice = 1;
+        }
+      }
+
+      const parts = [];
+      if (summary.studentsNew) parts.push(`학생 ${summary.studentsNew}명`);
+      if (summary.attendance) parts.push(`출석 ${summary.attendance}건`);
+      if (summary.prayers) parts.push(`기도제목 ${summary.prayers}개`);
+      if (summary.meditations) parts.push(`묵상 ${summary.meditations}개`);
+      if (summary.chapters) parts.push(`통독 ${summary.chapters}장`);
+      if (summary.events) parts.push(`행사 ${summary.events}개`);
+      if (summary.notice) parts.push("광고 본문");
+      if (parts.length) {
+        showToast(`클라우드로 올렸어요: ${parts.join(" · ")}`, 4200);
+        await pullAll({ force: true });
+      } else {
+        showToast(`새로 올릴 데이터가 없어요 (이미 있는 학생 ${summary.studentsSkipped}명은 건너뜀)`, 3200);
+      }
+    } catch (e) {
+      handleCloudError(e, "데이터 올리기");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "⬆️ 내 기기 데이터 클라우드로 올리기"; }
+    }
+  }
+
+  // ---- Auth & Account UI wiring ----
+  document.getElementById("cloudChipBtn").addEventListener("click", () => {
+    if (isCloud()) openSettingsModal();
+    else openAuthModal("login");
+  });
+  document.getElementById("openAuthFromSettingsBtn").addEventListener("click", () => {
+    closeModal("settingsModal");
+    openAuthModal("login");
+  });
+  document.getElementById("uploadLocalBtn").addEventListener("click", cloudUploadLocalData);
+  document.getElementById("refreshCloudBtn").addEventListener("click", async () => {
+    if (!isCloud()) return;
+    showToast("클라우드에서 새로 불러오는 중...");
+    await pullAll({ force: true });
+    if (!cloud.schemaMissing) showToast("클라우드 새로고침 완료", 2000);
+  });
+  document.getElementById("cloudSignOutBtn").addEventListener("click", () => {
+    askConfirm("로그아웃", "클라우드 계정에서 로그아웃하고 내 기기 모드로 돌아갈까요?", () => { doSignOut(); }, "로그아웃");
+  });
+  document.querySelectorAll("#authModeTabs .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => setAuthMode(btn.dataset.authmode));
+  });
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!cloud.sb) return;
+    const email = document.getElementById("authEmailInput").value.trim();
+    const pw = document.getElementById("authPasswordInput").value;
+    const name = document.getElementById("authNameInput").value.trim();
+    if (!email || !pw) return;
+    if (authMode === "signup" && !name) { showAuthMessage("이름을 입력해 주세요."); return; }
+    if (authMode === "signup" && pw.length < 6) { showAuthMessage("비밀번호는 6자 이상으로 정해 주세요."); return; }
+    const btn = document.getElementById("authSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = authMode === "signup" ? "가입 중..." : "로그인 중...";
+    showAuthMessage("");
+    try {
+      if (authMode === "signup") {
+        localStorage.setItem(KEY_CLOUD_PENDING_NAME, name);
+        const res = await cloud.sb.auth.signUp({
+          email,
+          password: pw,
+          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+        });
+        if (res.error) { localStorage.removeItem(KEY_CLOUD_PENDING_NAME); throw res.error; }
+        if (res.data && res.data.session && res.data.user) {
+          closeModal("authModal");
+          await enterCloud(res.data.session);
+          showToast("회원가입 완료! 기본 학생 권한으로 시작해요", 2600);
+        } else {
+          showAuthMessage("가입 확인 메일을 보냈어요. 메일함에서 확인 링크를 누른 뒤 '로그인'해 주세요. (메일이 안 보이면 스팸함도 확인해 주세요)");
+        }
+      } else {
+        const res = await cloud.sb.auth.signInWithPassword({ email, password: pw });
+        if (res.error) throw res.error;
+        closeModal("authModal");
+        if (res.data && res.data.session) await enterCloud(res.data.session);
+      }
+    } catch (err) {
+      showAuthMessage(translateAuthError(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = authMode === "signup" ? "회원가입" : "로그인";
+    }
+  });
+
   // ---- Init ----
   seedIfFirstTime();
+  applyRoleUI();
   renderTabState();
   if (currentTab === "attendance") renderAttendance();
   else if (currentTab === "prayer") renderPrayers();
   else if (currentTab === "notice") renderNotice();
   else renderWordSub();
+  initCloud();
 })();
 </script>
 </body>
