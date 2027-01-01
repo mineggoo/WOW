@@ -2635,6 +2635,359 @@ body.role-student #noticeBodyInput {
     max-width: 112px;
   }
 }
+
+/* ---- 결단(Resolutions): 랜덤 팝업 · 관리 카드 ---- */
+.res-popup-sheet {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 14px;
+  padding: 26px 22px calc(14px + env(safe-area-inset-bottom));
+  border-radius: 26px;
+  border: 1px solid #D7E8D6;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(191, 224, 197, 0.55) 0%, rgba(191, 224, 197, 0) 46%),
+    radial-gradient(circle at 100% 100%, rgba(250, 226, 165, 0.65) 0%, rgba(250, 226, 165, 0) 52%),
+    linear-gradient(165deg, #F4FAF1 0%, #FFFDF3 56%, #FDF2D8 100%);
+  box-shadow: 0 18px 44px rgba(52, 84, 64, 0.22);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-backdrop.open .res-popup-sheet {
+  animation: resPopIn 0.24s ease-out;
+}
+
+@keyframes resPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.res-popup-title {
+  margin: 0 0 4px;
+  font-family: "Hahmlet", "Pretendard", serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: -0.01em;
+}
+
+.res-popup-content {
+  margin: 18px 4px 16px;
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #2A322E;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.res-popup-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+}
+
+.res-popup-badge.private {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: var(--line);
+  color: var(--ink-muted);
+}
+
+.res-popup-badge.public {
+  background: var(--yes-bg);
+  border-color: var(--yes-border);
+  color: var(--yes);
+}
+
+.res-popup-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.res-popup-actions .secondary-btn {
+  flex: 1;
+  min-height: 48px;
+  font-size: 14px;
+  padding: 0 10px;
+}
+
+.res-popup-actions .primary-btn {
+  flex: 1.15;
+  min-height: 48px;
+  font-size: 14px;
+  padding: 0 10px;
+}
+
+.res-popup-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.res-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.res-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.res-card-desc {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.res-dice-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.res-schema-hint {
+  background: var(--wait-bg);
+  border: 1px solid var(--wait-border);
+  color: var(--wait);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.res-add-input {
+  min-height: 74px;
+  margin-bottom: 8px;
+}
+
+.res-add-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.res-vis-toggle {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.res-vis-toggle.public {
+  background: var(--yes-bg);
+  border-color: var(--yes-border);
+  color: var(--yes);
+}
+
+.res-add-btn {
+  flex: none;
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.res-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.res-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  background: var(--surface-soft);
+  border-radius: 10px;
+}
+
+.res-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.res-item.inactive {
+  background: var(--surface-soft);
+}
+
+.res-item.inactive .res-item-content {
+  color: var(--ink-muted);
+}
+
+.res-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.res-item-actions {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.res-badge {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.res-badge.private {
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+}
+
+.res-badge.public {
+  background: var(--yes-bg);
+  border-color: var(--yes-border);
+  color: var(--yes);
+}
+
+.res-item-content {
+  margin: 6px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.res-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.res-active-toggle {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.res-active-toggle.on {
+  background: var(--brand-soft);
+  border-color: var(--brand-mid);
+  color: var(--brand);
+}
+
+.res-mini-btn {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.res-mini-btn.danger {
+  color: var(--absent);
+  background: var(--absent-bg);
+}
+
+.res-mini-btn.primary {
+  color: var(--brand-ink);
+  background: var(--brand);
+}
+
+.res-item-date {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.res-edit-input {
+  min-height: 76px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.res-edit-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.res-teacher-card {
+  background: #FCFDF9;
+}
+
+.res-teacher-author {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.res-flash {
+  animation: resFlash 1s ease-out 2;
+}
+
+@keyframes resFlash {
+  0% { box-shadow: 0 0 0 0 rgba(76, 124, 98, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(76, 124, 98, 0); }
+}
 </style>
 </head>
 <body>
@@ -2906,6 +3259,32 @@ body.role-student #noticeBodyInput {
 
     <!-- Sub-tab: Daily Meditation -->
     <div id="sub-meditation" style="display:none;">
+      <!-- 결단: 나의 결단 (앱 열 때 랜덤 팝업) -->
+      <div class="card res-card" id="resMyCard">
+        <div class="res-card-head">
+          <h2 class="res-card-title">🌱 나의 결단</h2>
+          <button type="button" class="res-dice-btn" id="resShowNowBtn">🎲 지금 하나 띄워보기</button>
+        </div>
+        <p class="res-card-desc">적어 둔 결단 중 하나가 앱을 열 때마다 돌아가며 떠요. 팝업으로 띄울 결단은 아래에서 켜고 끌 수 있어요.</p>
+        <div class="res-schema-hint" id="resSchemaHint" style="display:none;">아직 Supabase에 <strong>resolutions</strong> 테이블이 없어서 이 기기에만 저장되고 있어요. supabase_schema.sql의 <strong>9. 결단</strong> 추가분을 실행하면 선생님과 공유돼요.</div>
+        <textarea class="textarea res-add-input" id="resNewInput" maxlength="200" placeholder="올해 지키고 싶은 결단을 적어 보세요. (예: 매일 성경 읽기)"></textarea>
+        <div class="res-add-row">
+          <button type="button" class="res-vis-toggle" id="resNewPublicToggle" aria-pressed="false">🔒 비공개</button>
+          <button type="button" class="primary-btn res-add-btn" id="resAddBtn">추가</button>
+        </div>
+        <div class="res-list" id="resMyList"></div>
+      </div>
+
+      <!-- 선생님 전용: 학생들이 공개한 결단 -->
+      <div class="card res-card res-teacher-card" id="resTeacherCard" style="display:none;">
+        <div class="res-card-head">
+          <h2 class="res-card-title">👀 학생들이 공개한 결단</h2>
+        </div>
+        <p class="res-card-desc">학생이 <strong>공개</strong>로 설정한 결단만 보여요. 비공개 결단은 보이지 않아요.</p>
+        <div class="filter-row" id="resTeacherFilterRow" style="margin-bottom:10px;"></div>
+        <div class="res-list" id="resTeacherList"></div>
+      </div>
+
       <div class="date-bar">
         <button type="button" class="date-nav-btn" id="prevMedDayBtn" aria-label="이전 날짜">
           <svg class="glyph"><use href="#glyph-chevron-left"></use></svg>
@@ -3316,6 +3695,7 @@ body.role-student #noticeBodyInput {
         <div id="accountWho" style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px;"></div>
         <div id="accountEmail" style="font-size:12px;color:var(--ink-muted);margin-bottom:9px;word-break:break-all;"></div>
         <div id="accountSchemaHint" style="display:none;font-size:12px;color:var(--absent);line-height:1.5;margin-bottom:9px;">아직 DB 테이블이 생성되지 않았어요. Supabase SQL Editor에서 <strong>supabase_schema.sql</strong>을 실행해 주세요.</div>
+        <div id="accountResHint" style="display:none;font-size:12px;color:var(--wait);line-height:1.5;margin-bottom:9px;">아직 <strong>resolutions</strong> 테이블이 없어서 결단은 이 기기에만 저장되고 있어요. supabase_schema.sql의 <strong>9. 결단</strong> 추가분을 실행해 주세요.</div>
         <button type="button" class="secondary-btn" id="uploadLocalBtn" style="width:100%;min-height:42px;margin-bottom:6px;font-size:13.5px;display:none;">⬆️ 내 기기 데이터 클라우드로 올리기</button>
         <button type="button" class="secondary-btn" id="refreshCloudBtn" style="width:100%;min-height:40px;margin-bottom:6px;font-size:13.5px;">🔄 클라우드 새로고침</button>
         <button type="button" class="danger-btn" id="cloudSignOutBtn" style="width:100%;min-height:40px;font-size:13.5px;">로그아웃</button>
@@ -3491,6 +3871,20 @@ body.role-student #noticeBodyInput {
       <button type="button" class="secondary-btn" data-close="confirmModal" style="flex:1;">취소</button>
       <button type="button" class="danger-btn" id="confirmYesBtn" style="flex:1;">삭제하기</button>
     </div>
+  </div>
+</div>
+
+<!-- 결단 랜덤 팝업 -->
+<div class="modal-backdrop" id="resolutionPopupModal">
+  <div class="res-popup-sheet" role="dialog" aria-modal="true" aria-labelledby="resPopupTitle">
+    <h2 class="res-popup-title" id="resPopupTitle">🌱 오늘의 내 결단</h2>
+    <p class="res-popup-content" id="resPopupBody"></p>
+    <span class="res-popup-badge private" id="resPopupBadge">🔒 비공개</span>
+    <div class="res-popup-actions">
+      <button type="button" class="secondary-btn" id="resPopupNextBtn">다른 결단 보기</button>
+      <button type="button" class="primary-btn" id="resPopupDoneBtn">오늘도 지킬게요</button>
+    </div>
+    <button type="button" class="res-popup-link" id="resPopupManageBtn">결단 관리하기</button>
   </div>
 </div>
 
@@ -4781,6 +5175,7 @@ body.role-student #noticeBodyInput {
   }
 
   function renderMeditation() {
+    renderResolutions();
     const t = todayISO();
     document.getElementById("medDateLabel").textContent = formatKoDate(currentMedDate);
     document.getElementById("medDatePicker").value = currentMedDate;
@@ -6317,6 +6712,498 @@ body.role-student #noticeBodyInput {
   });
 
   // ============================================================
+  // 결단 (Resolutions) — 앱 열 때 랜덤 팝업 + 공개/비공개 설정
+  //  · 비로그인(로컬): localStorage "res:list" 배열
+  //  · 로그인(클라우드): public.resolutions 테이블 (RLS: 본인 + 선생님은 '공개'만)
+  // ============================================================
+  const KEY_RES_LIST = "res:list";
+  const KEY_RES_LAST = "res:lastId";
+  const RES_MAX_LEN = 200;
+  let resEditId = null;
+  let resNewIsPublic = false;
+  let resPopupId = null;
+  let resPopupAutoShown = false;
+  let resTeacherFilter = sessionStorage.getItem("ui:resauthor") || "__all__";
+
+  function parseLocalResolutions() {
+    let arr = null;
+    try { arr = JSON.parse(localStorage.getItem(KEY_RES_LIST) || "[]"); } catch (e) { arr = null; }
+    if (!Array.isArray(arr)) arr = [];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const r = arr[i];
+      if (!r || typeof r !== "object" || typeof r.content !== "string") continue;
+      out.push({
+        id: String(r.id || uid("res")),
+        content: r.content,
+        isPublic: r.isPublic === true,
+        isActive: r.isActive !== false,
+        createdAt: Number(r.createdAt) || 0,
+        updatedAt: Number(r.updatedAt) || 0
+      });
+    }
+    return out;
+  }
+  function saveLocalResolutions(list) {
+    try { localStorage.setItem(KEY_RES_LIST, JSON.stringify(list)); } catch (e) { console.warn("[res] save failed", e); }
+  }
+  function useCloudResolutions() {
+    return isCloud() && Boolean(cloud.sb) && !cloud.resMissing;
+  }
+  function mapResolutionRow(r, names, uidValue) {
+    const nm = names && names[r.owner_id];
+    return {
+      id: r.id,
+      ownerId: r.owner_id,
+      authorName: nm || (r.owner_id === uidValue ? cloud.displayName : "친구"),
+      content: r.content || "",
+      isPublic: r.is_public === true,
+      isActive: r.is_active !== false,
+      createdAt: Date.parse(r.created_at) || 0,
+      updatedAt: Date.parse(r.updated_at) || 0
+    };
+  }
+  function getMyResolutions() {
+    let list = [];
+    if (useCloudResolutions()) {
+      const uidValue = cloud.user.id;
+      for (let i = 0; i < cloud.resolutions.length; i++) {
+        const r = cloud.resolutions[i];
+        if (r.ownerId !== uidValue) continue;
+        list.push({
+          id: r.id,
+          content: r.content || "",
+          isPublic: r.isPublic === true,
+          isActive: r.isActive !== false,
+          createdAt: r.createdAt || 0,
+          updatedAt: r.updatedAt || 0
+        });
+      }
+    } else {
+      list = parseLocalResolutions();
+    }
+    list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    return list;
+  }
+  function findMyResolution(id) {
+    const list = getMyResolutions();
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+  function getActiveMyResolutions() {
+    return getMyResolutions().filter(r => r.isActive === true);
+  }
+
+  // ---- 랜덤 팝업 ----
+  function pickNextResolution(excludeId) {
+    const actives = getActiveMyResolutions();
+    if (!actives.length) return null;
+    if (actives.length === 1) return actives[0];
+    const pool = actives.filter(r => r.id !== excludeId);
+    const usePool = pool.length ? pool : actives;
+    const idx = Math.floor(Math.random() * usePool.length);
+    return usePool[idx];
+  }
+  function renderPopupResolution(res) {
+    if (!res) return;
+    resPopupId = res.id;
+    const body = document.getElementById("resPopupBody");
+    const badge = document.getElementById("resPopupBadge");
+    if (body) body.textContent = res.content;
+    if (badge) {
+      badge.textContent = res.isPublic ? "👀 선생님께 공개" : "🔒 비공개";
+      badge.className = "res-popup-badge " + (res.isPublic ? "public" : "private");
+    }
+    try { localStorage.setItem(KEY_RES_LAST, res.id); } catch (e) {}
+  }
+  function showResolutionPopup() {
+    let lastId = "";
+    try { lastId = localStorage.getItem(KEY_RES_LAST) || ""; } catch (e) {}
+    const picked = pickNextResolution(lastId);
+    if (!picked) {
+      showToast("팝업에 띄울 결단이 없어요. 결단을 추가하거나 팝업을 켜 주세요.", 2400);
+      return false;
+    }
+    renderPopupResolution(picked);
+    openModal("resolutionPopupModal");
+    return true;
+  }
+  function showAnotherResolution() {
+    const picked = pickNextResolution(resPopupId || "");
+    if (!picked) return;
+    if (picked.id === resPopupId) {
+      showToast("팝업에 켜 둔 결단이 1개뿐이에요", 1800);
+      return;
+    }
+    renderPopupResolution(picked);
+  }
+  function maybeAutoShowResolutionPopup() {
+    if (resPopupAutoShown) return;
+    if (!getActiveMyResolutions().length) return;
+    if (document.querySelector(".modal-backdrop.open")) {
+      if (isCloud()) resPopupAutoShown = true;
+      return;
+    }
+    resPopupAutoShown = true;
+    setTimeout(function () {
+      if (document.querySelector(".modal-backdrop.open")) return;
+      if (!getActiveMyResolutions().length) return;
+      showResolutionPopup();
+    }, 420);
+  }
+
+  // ---- 저장/수정/삭제 ----
+  function markResolutionsMissing(err) {
+    cloud.resMissing = true;
+    console.warn("[cloud] resolutions 테이블이 아직 없어요. supabase_schema.sql의 '9. 결단' 추가분을 실행하면 클라우드 저장이 켜져요.", err || "");
+    renderResolutions();
+    updateAccountBlock();
+  }
+  function addLocalResolution(content, isPublic) {
+    const list = parseLocalResolutions();
+    const now = Date.now();
+    list.push({ id: uid("res"), content: content, isPublic: isPublic === true, isActive: true, createdAt: now, updatedAt: now });
+    saveLocalResolutions(list);
+  }
+  async function addResolution(content, isPublic) {
+    const text = String(content || "").trim();
+    if (!text) { showToast("결단 내용을 적어 주세요"); return false; }
+    if (text.length > RES_MAX_LEN) { showToast("결단은 " + RES_MAX_LEN + "자 이내로 적어 주세요"); return false; }
+    if (useCloudResolutions()) {
+      try {
+        const res = await cloud.sb.from("resolutions")
+          .insert({ owner_id: cloud.user.id, content: text, is_public: isPublic === true, is_active: true })
+          .select("id,owner_id,content,is_public,is_active,created_at,updated_at")
+          .maybeSingle();
+        if (res.error) {
+          if (isMissingTableError(res.error)) {
+            markResolutionsMissing(res.error);
+            addLocalResolution(text, isPublic === true);
+            showToast("resolutions 테이블이 아직 없어 이 기기에 저장했어요", 2600);
+            return true;
+          }
+          handleCloudError(res.error, "결단 저장");
+          return false;
+        }
+        if (res.data) {
+          cloud.resolutions.push(mapResolutionRow(res.data, null, cloud.user.id));
+        } else {
+          scheduleRefresh(200);
+        }
+        return true;
+      } catch (err) {
+        if (isMissingTableError(err)) {
+          markResolutionsMissing(err);
+          addLocalResolution(text, isPublic === true);
+          showToast("resolutions 테이블이 아직 없어 이 기기에 저장했어요", 2600);
+          return true;
+        }
+        handleCloudError(err, "결단 저장");
+        return false;
+      }
+    }
+    addLocalResolution(text, isPublic === true);
+    return true;
+  }
+  function updateLocalResolution(id, patch) {
+    const list = parseLocalResolutions();
+    let hit = false;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id !== id) continue;
+      if (patch.content != null) list[i].content = patch.content;
+      if (patch.isPublic != null) list[i].isPublic = patch.isPublic === true;
+      if (patch.isActive != null) list[i].isActive = patch.isActive === true;
+      list[i].updatedAt = Date.now();
+      hit = true;
+      break;
+    }
+    if (hit) saveLocalResolutions(list);
+    return hit;
+  }
+  async function patchResolution(id, dbPatch, localPatch, label) {
+    if (useCloudResolutions()) {
+      const uidValue = cloud.user.id;
+      let target = null;
+      for (let i = 0; i < cloud.resolutions.length; i++) {
+        if (cloud.resolutions[i].id === id && cloud.resolutions[i].ownerId === uidValue) { target = cloud.resolutions[i]; break; }
+      }
+      if (!target) { showToast("본인 결단만 바꿀 수 있어요"); return false; }
+      const payload = {};
+      Object.keys(dbPatch).forEach(k => { payload[k] = dbPatch[k]; });
+      payload.updated_at = new Date().toISOString();
+      try {
+        const res = await cloud.sb.from("resolutions").update(payload).eq("id", id).eq("owner_id", uidValue);
+        if (res.error) {
+          if (isMissingTableError(res.error)) {
+            markResolutionsMissing(res.error);
+            showToast("resolutions 테이블이 없어 저장하지 못했어요", 2600);
+            return false;
+          }
+          handleCloudError(res.error, label || "결단 수정");
+          return false;
+        }
+        Object.keys(localPatch).forEach(k => { target[k] = localPatch[k]; });
+        target.updatedAt = Date.now();
+        return true;
+      } catch (err) {
+        handleCloudError(err, label || "결단 수정");
+        return false;
+      }
+    }
+    return updateLocalResolution(id, localPatch);
+  }
+  async function deleteResolution(id) {
+    if (useCloudResolutions()) {
+      const uidValue = cloud.user.id;
+      let target = null;
+      for (let i = 0; i < cloud.resolutions.length; i++) {
+        if (cloud.resolutions[i].id === id && cloud.resolutions[i].ownerId === uidValue) { target = cloud.resolutions[i]; break; }
+      }
+      if (!target) { showToast("본인 결단만 삭제할 수 있어요"); return; }
+      try {
+        const res = await cloud.sb.from("resolutions").delete().eq("id", id).eq("owner_id", uidValue);
+        if (res.error) {
+          if (isMissingTableError(res.error)) { markResolutionsMissing(res.error); return; }
+          handleCloudError(res.error, "결단 삭제");
+          return;
+        }
+      } catch (err) { handleCloudError(err, "결단 삭제"); return; }
+      cloud.resolutions = cloud.resolutions.filter(r => r.id !== id);
+    } else {
+      saveLocalResolutions(parseLocalResolutions().filter(r => r.id !== id));
+    }
+    try { if (localStorage.getItem(KEY_RES_LAST) === id) localStorage.removeItem(KEY_RES_LAST); } catch (e) {}
+    if (resPopupId === id) resPopupId = null;
+    if (resEditId === id) resEditId = null;
+    renderResolutions();
+    showToast("결단을 삭제했어요");
+  }
+
+  // ---- 화면 그리기 ----
+  function formatResDate(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+  }
+  function resItemHtml(r) {
+    const safeId = escapeHtml(r.id);
+    if (resEditId === r.id) {
+      return `
+        <div class="res-item ${r.isActive ? "" : "inactive"}" data-res-item="${safeId}">
+          <textarea class="textarea res-edit-input" id="resEditInput" maxlength="${RES_MAX_LEN}">${escapeHtml(r.content)}</textarea>
+          <div class="res-item-foot">
+            <span class="res-item-date">${escapeHtml(formatResDate(r.createdAt))}</span>
+            <span class="res-edit-actions">
+              <button type="button" class="res-mini-btn" data-res-edit-cancel="1">취소</button>
+              <button type="button" class="res-mini-btn primary" data-res-edit-save="${safeId}">저장</button>
+            </span>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="res-item ${r.isActive ? "" : "inactive"}" data-res-item="${safeId}">
+        <div class="res-item-top">
+          <button type="button" class="res-badge ${r.isPublic ? "public" : "private"}" data-res-public="${safeId}" aria-label="공개 설정 바꾸기">${r.isPublic ? "👀 선생님 공개" : "🔒 비공개"}</button>
+          <span class="res-item-actions">
+            <button type="button" class="res-mini-btn" data-res-edit="${safeId}">수정</button>
+            <button type="button" class="res-mini-btn danger" data-res-del="${safeId}">삭제</button>
+          </span>
+        </div>
+        <p class="res-item-content">${escapeHtml(r.content)}</p>
+        <div class="res-item-foot">
+          <button type="button" class="res-active-toggle ${r.isActive ? "on" : ""}" data-res-active="${safeId}" aria-pressed="${r.isActive ? "true" : "false"}">${r.isActive ? "🎲 팝업 켜짐" : "💤 팝업 꺼짐"}</button>
+          <span class="res-item-date">${escapeHtml(formatResDate(r.createdAt))}</span>
+        </div>
+      </div>`;
+  }
+  function wireResMyList(el) {
+    el.querySelectorAll("[data-res-active]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.resActive;
+        const cur = findMyResolution(id);
+        if (!cur) return;
+        const next = !cur.isActive;
+        const ok = await patchResolution(id, { is_active: next }, { isActive: next }, "결단 팝업 설정");
+        if (!ok) return;
+        renderResolutions();
+        showToast(next ? "앱을 열 때 팝업으로 띄울게요" : "팝업에서 잠시 숨겼어요");
+      });
+    });
+    el.querySelectorAll("[data-res-public]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.resPublic;
+        const cur = findMyResolution(id);
+        if (!cur) return;
+        const next = !cur.isPublic;
+        const ok = await patchResolution(id, { is_public: next }, { isPublic: next }, "결단 공개 설정");
+        if (!ok) return;
+        renderResolutions();
+        showToast(next ? "👀 선생님도 볼 수 있게 공개했어요" : "🔒 비공개로 바꿨어요");
+      });
+    });
+    el.querySelectorAll("[data-res-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        resEditId = btn.dataset.resEdit;
+        renderResolutions();
+        const inp = document.getElementById("resEditInput");
+        if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+      });
+    });
+    el.querySelectorAll("[data-res-edit-cancel]").forEach(btn => {
+      btn.addEventListener("click", () => { resEditId = null; renderResolutions(); });
+    });
+    el.querySelectorAll("[data-res-edit-save]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.resEditSave;
+        const inp = document.getElementById("resEditInput");
+        const val = inp ? inp.value.trim() : "";
+        if (!val) { showToast("결단 내용을 적어 주세요"); return; }
+        if (val.length > RES_MAX_LEN) { showToast("결단은 " + RES_MAX_LEN + "자 이내로 적어 주세요"); return; }
+        const ok = await patchResolution(id, { content: val }, { content: val }, "결단 수정");
+        if (!ok) return;
+        resEditId = null;
+        renderResolutions();
+        showToast("결단을 수정했어요");
+      });
+    });
+    el.querySelectorAll("[data-res-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.resDel;
+        askConfirm("결단 삭제", "이 결단을 삭제할까요? 삭제하면 되돌릴 수 없어요.", () => { deleteResolution(id); }, "삭제하기");
+      });
+    });
+  }
+  function renderResolutions() {
+    const myListEl = document.getElementById("resMyList");
+    if (!myListEl) return;
+
+    const hintEl = document.getElementById("resSchemaHint");
+    if (hintEl) hintEl.style.display = (isCloud() && cloud.resMissing) ? "block" : "none";
+
+    const myList = getMyResolutions();
+    if (resEditId && !myList.some(r => r.id === resEditId)) resEditId = null;
+    if (!myList.length) {
+      myListEl.innerHTML = '<div class="res-empty">아직 적어 둔 결단이 없어요.<br>올해 지키고 싶은 결단을 한 줄로 적어 보세요!</div>';
+    } else {
+      myListEl.innerHTML = myList.map(r => resItemHtml(r)).join("");
+      wireResMyList(myListEl);
+    }
+
+    // 선생님 전용: 학생들이 '공개'로 설정한 결단만
+    const teacherCard = document.getElementById("resTeacherCard");
+    if (!teacherCard) return;
+    const isTeacherView = isCloud() && cloud.role === "teacher" && !cloud.resMissing;
+    teacherCard.style.display = isTeacherView ? "block" : "none";
+    if (!isTeacherView) return;
+
+    const uidValue = cloud.user.id;
+    const pubList = cloud.resolutions.filter(r => r.ownerId !== uidValue && r.isPublic === true);
+    const authorMap = {};
+    pubList.forEach(r => {
+      if (!authorMap[r.ownerId]) authorMap[r.ownerId] = { key: r.ownerId, label: r.authorName || "친구", count: 0 };
+      authorMap[r.ownerId].count++;
+    });
+    const chips = [{ key: "__all__", label: "전체", count: pubList.length }]
+      .concat(Object.values(authorMap).sort((a, b) => b.count - a.count));
+    if (resTeacherFilter !== "__all__" && !chips.some(c => c.key === resTeacherFilter)) resTeacherFilter = "__all__";
+
+    const filterRow = document.getElementById("resTeacherFilterRow");
+    if (filterRow) {
+      filterRow.innerHTML = chips.map(c => `
+        <button type="button" class="filter-chip student ${resTeacherFilter === c.key ? "active" : ""}" data-resauthor="${escapeHtml(c.key)}">
+          ${escapeHtml(c.label)} <span class="chip-count">${c.count}</span>
+        </button>`).join("");
+      filterRow.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          resTeacherFilter = btn.dataset.resauthor;
+          sessionStorage.setItem("ui:resauthor", resTeacherFilter);
+          renderResolutions();
+        });
+      });
+    }
+
+    let list = pubList;
+    if (resTeacherFilter !== "__all__") list = list.filter(r => r.ownerId === resTeacherFilter);
+    list = list.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const tListEl = document.getElementById("resTeacherList");
+    if (!tListEl) return;
+    if (!list.length) {
+      tListEl.innerHTML = '<div class="res-empty">아직 공개로 설정한 학생 결단이 없어요.</div>';
+      return;
+    }
+    tListEl.innerHTML = list.map(r => `
+      <div class="res-item res-teacher-item">
+        <div class="res-item-top">
+          <span class="res-teacher-author">${escapeHtml(r.authorName || "친구")}</span>
+          <span class="res-item-date">${escapeHtml(formatResDate(r.createdAt))}</span>
+        </div>
+        <p class="res-item-content">${escapeHtml(r.content)}</p>
+      </div>`).join("");
+  }
+
+  // ---- 결단 UI 연결 ----
+  function syncResNewToggle() {
+    const b = document.getElementById("resNewPublicToggle");
+    if (!b) return;
+    b.textContent = resNewIsPublic ? "👀 선생님 공개" : "🔒 비공개";
+    b.classList.toggle("public", resNewIsPublic);
+    b.setAttribute("aria-pressed", resNewIsPublic ? "true" : "false");
+  }
+  document.getElementById("resNewPublicToggle").addEventListener("click", () => {
+    resNewIsPublic = !resNewIsPublic;
+    syncResNewToggle();
+  });
+  document.getElementById("resAddBtn").addEventListener("click", async () => {
+    const inp = document.getElementById("resNewInput");
+    const btn = document.getElementById("resAddBtn");
+    if (!inp || btn.disabled) return;
+    const text = inp.value.trim();
+    if (!text) { showToast("결단 내용을 적어 주세요"); inp.focus(); return; }
+    btn.disabled = true;
+    const isPub = resNewIsPublic;
+    const ok = await addResolution(text, isPub);
+    btn.disabled = false;
+    if (!ok) return;
+    inp.value = "";
+    renderResolutions();
+    showToast(isPub ? "결단을 추가했어요 (👀 선생님 공개)" : "결단을 추가했어요 (🔒 비공개)");
+  });
+  document.getElementById("resShowNowBtn").addEventListener("click", () => {
+    if (!getActiveMyResolutions().length) {
+      showToast("팝업에 띄울 결단이 없어요. 결단을 추가하거나 팝업을 켜 주세요.", 2400);
+      return;
+    }
+    showResolutionPopup();
+  });
+  document.getElementById("resPopupNextBtn").addEventListener("click", showAnotherResolution);
+  document.getElementById("resPopupDoneBtn").addEventListener("click", () => closeModal("resolutionPopupModal"));
+  document.getElementById("resPopupManageBtn").addEventListener("click", () => {
+    closeModal("resolutionPopupModal");
+    goToResolutionManager();
+  });
+  function goToResolutionManager() {
+    currentTab = "word";
+    sessionStorage.setItem("ui:tab", currentTab);
+    currentWordSub = "meditation";
+    sessionStorage.setItem("ui:wordsub", currentWordSub);
+    renderTabState();
+    renderWordSub();
+    setTimeout(() => {
+      const card = document.getElementById("resMyCard");
+      if (!card) return;
+      const hdr = document.getElementById("appHeader");
+      const hH = hdr ? hdr.offsetHeight : 66;
+      const top = card.getBoundingClientRect().top + (window.pageYOffset || window.scrollY || 0) - hH - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      card.classList.remove("res-flash");
+      void card.offsetWidth;
+      card.classList.add("res-flash");
+    }, 140);
+  }
+
+  // ============================================================
   // Cloud Sync (Supabase) — 하나의 주소로 선생님·학생 실시간 공유
   // 로그인 전(오프라인)에는 기존 localStorage 동작을 그대로 유지하고,
   // 로그인하면 같은 localStorage 키를 클라우드 데이터의 거울(mirror)로 사용한다.
@@ -6342,7 +7229,10 @@ body.role-student #noticeBodyInput {
     active: false,
     schemaMissing: false,
     meditations: [],
+    resolutions: [],
+    resMissing: false,
     channel: null,
+    channelHasRes: false,
     pollTimer: null,
     refreshing: false,
     refreshQueued: false,
@@ -6551,9 +7441,12 @@ body.role-student #noticeBodyInput {
     cloud.active = true;
     cloud.schemaMissing = false;
     cloud.meditations = [];
+    cloud.resolutions = [];
+    cloud.resMissing = false;
     if (cloud.channel && cloud.sb) {
       try { cloud.sb.removeChannel(cloud.channel); } catch (e) {}
       cloud.channel = null;
+      cloud.channelHasRes = false;
     }
     wipeMirrorKeys();
     applyRoleUI();
@@ -6571,6 +7464,7 @@ body.role-student #noticeBodyInput {
       try { cloud.sb.removeChannel(cloud.channel); } catch (e) {}
     }
     cloud.channel = null;
+    cloud.channelHasRes = false;
     cloud.active = false;
     cloud.user = null;
     cloud.profile = null;
@@ -6579,6 +7473,8 @@ body.role-student #noticeBodyInput {
     cloud.email = "";
     cloud.schemaMissing = false;
     cloud.meditations = [];
+    cloud.resolutions = [];
+    cloud.resMissing = false;
     cloud.refreshing = false;
     cloud.refreshQueued = false;
 
@@ -6688,6 +7584,9 @@ body.role-student #noticeBodyInput {
         updatedAt: Date.parse(m.updated_at) || 0
       }));
     }
+    if (d.resolutions && !d.resolutions.error) {
+      cloud.resolutions = (d.resolutions.data || []).map(r => mapResolutionRow(r, d.names, uid));
+    }
     if (!d.reading.error) {
       clearPrefix(PREFIX_CHREAD);
       (d.reading.data || []).forEach(r => {
@@ -6766,7 +7665,7 @@ body.role-student #noticeBodyInput {
 
       const role = cloud.role;
       const empty = Promise.resolve({ data: [], error: null });
-      const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice] = await Promise.all([
+      const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice, rRes] = await Promise.all([
         cloud.sb.from("profiles").select("id,display_name"),
         role === "teacher" ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
         role === "teacher" ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
@@ -6774,9 +7673,25 @@ body.role-student #noticeBodyInput {
         cloud.sb.from("meditations").select("id,owner_id,meditation_date,passage_ref,content,created_at,updated_at").order("meditation_date", { ascending: false }),
         cloud.sb.from("reading_progress").select("book_idx,chapter_idx,read_date").eq("owner_id", uid),
         cloud.sb.from("events").select("*").order("start_date", { ascending: true }),
-        cloud.sb.from("notices").select("id,body,updated_at").eq("id", "current").maybeSingle()
+        cloud.sb.from("notices").select("id,body,updated_at").eq("id", "current").maybeSingle(),
+        cloud.sb.from("resolutions").select("id,owner_id,content,is_public,is_active,created_at,updated_at").order("created_at", { ascending: true })
       ]);
       [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice].forEach(capture);
+
+      // 결단(resolutions)은 테이블이 아직 없어도 앱 전체가 멈추지 않도록 따로 처리
+      let resOk = false;
+      if (rRes && rRes.error) {
+        if (isMissingTableError(rRes.error)) {
+          if (!cloud.resMissing) console.warn("[cloud] resolutions 테이블이 아직 없어요. supabase_schema.sql의 '9. 결단' 추가분을 실행하면 클라우드 저장이 켜져요.");
+          cloud.resMissing = true;
+          cloud.resolutions = [];
+        } else {
+          console.warn("[cloud] resolutions query error", rRes.error);
+        }
+      } else {
+        cloud.resMissing = false;
+        resOk = true;
+      }
 
       const names = {};
       (rNames.data || []).forEach(p => { names[p.id] = p.display_name; });
@@ -6790,7 +7705,8 @@ body.role-student #noticeBodyInput {
         meditations: rMed,
         reading: rReading,
         events: rEvents,
-        notices: rNotice
+        notices: rNotice,
+        resolutions: resOk ? rRes : null
       });
 
       cloud.schemaMissing = anyMissing;
@@ -6798,6 +7714,12 @@ body.role-student #noticeBodyInput {
       applyRoleUI();
 
       if (!cloud.schemaMissing && !cloud.channel) subscribeRealtime();
+      if (!cloud.schemaMissing && cloud.channel && !cloud.resMissing && !cloud.channelHasRes) {
+        // resolutions 테이블이 나중에 생기면 실시간 구독을 다시 연결
+        try { cloud.sb.removeChannel(cloud.channel); } catch (e) {}
+        cloud.channel = null;
+        subscribeRealtime();
+      }
       if (cloud.schemaMissing) {
         showCloudBanner(SCHEMA_MISSING_MSG + " (실행 후 설정의 '🔄 클라우드 새로고침'을 눌러 주세요.)");
       } else {
@@ -6806,6 +7728,7 @@ body.role-student #noticeBodyInput {
 
       const forceRender = Boolean(opts && opts.force);
       if (forceRender || !isUserEditing()) renderCurrentTab();
+      maybeAutoShowResolutionPopup();
     } catch (err) {
       console.warn("[cloud] pullAll", err);
       handleCloudError(err, "클라우드 동기화");
@@ -6832,6 +7755,8 @@ body.role-student #noticeBodyInput {
     if (!cloud.sb || cloud.channel || cloud.schemaMissing) return;
     try {
       const tables = ["profiles", "students", "attendance", "prayers", "meditations", "reading_progress", "events", "notices"];
+      if (!cloud.resMissing) tables.push("resolutions");
+      cloud.channelHasRes = !cloud.resMissing;
       const ch = cloud.sb.channel("youth-group-sync");
       tables.forEach(t => {
         ch.on("postgres_changes", { event: "*", schema: "public", table: t }, () => scheduleRefresh(500));
@@ -6874,6 +7799,8 @@ body.role-student #noticeBodyInput {
     if (who) who.textContent = cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName}` : `🌱 학생 · ${cloud.displayName}`;
     if (em) em.textContent = cloud.email || (cloud.user && cloud.user.email) || "";
     if (hint) hint.style.display = cloud.schemaMissing ? "block" : "none";
+    const resHint = document.getElementById("accountResHint");
+    if (resHint) resHint.style.display = cloud.resMissing ? "block" : "none";
     if (up) up.style.display = cloud.role === "teacher" ? "block" : "none";
   }
 
@@ -7248,6 +8175,9 @@ body.role-student #noticeBodyInput {
   else if (currentTab === "prayer") renderPrayers();
   else if (currentTab === "notice") renderNotice();
   else renderWordSub();
+  syncResNewToggle();
+  renderResolutions();
+  maybeAutoShowResolutionPopup();
   initCloud();
 })();
 </script>

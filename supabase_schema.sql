@@ -185,7 +185,7 @@ declare
   tbl text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    foreach tbl in array array['profiles', 'students', 'attendance', 'prayers', 'meditations', 'reading_progress', 'events', 'notices'] loop
+    foreach tbl in array array['profiles', 'students', 'attendance', 'prayers', 'meditations', 'reading_progress', 'events', 'notices', 'resolutions'] loop
       if not exists (
         select 1 from pg_publication_tables
         where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = tbl
@@ -193,5 +193,53 @@ begin
         execute format('alter publication supabase_realtime add table public.%I', tbl);
       end if;
     end loop;
+  end if;
+end $$;
+
+-- ============================================================
+-- 9. 결단 (Resolutions) — 앱 열 때 랜덤 팝업 + 학생 공개/비공개 설정
+--    · 본인 결단은 본인만 CRUD
+--    · 선생님은 '공개(is_public = true)'로 설정한 결단만 조회 가능
+--    · 기본값은 비공개(is_public = false)라 학생이 원할 때만 공개
+--    · 여러 번 실행해도 안전합니다 (기존 8개 테이블은 건드리지 않음)
+-- ============================================================
+create table if not exists public.resolutions (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null,
+  is_public boolean not null default false,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.resolutions enable row level security;
+
+drop policy if exists "resolutions_select" on public.resolutions;
+create policy "resolutions_select" on public.resolutions
+  for select using (owner_id = auth.uid() or (public.is_teacher() and is_public = true));
+
+drop policy if exists "resolutions_insert_own" on public.resolutions;
+create policy "resolutions_insert_own" on public.resolutions
+  for insert with check (owner_id = auth.uid());
+
+drop policy if exists "resolutions_update_own" on public.resolutions;
+create policy "resolutions_update_own" on public.resolutions
+  for update using (owner_id = auth.uid());
+
+drop policy if exists "resolutions_delete_own" on public.resolutions;
+create policy "resolutions_delete_own" on public.resolutions
+  for delete using (owner_id = auth.uid());
+
+-- 실시간 동기화(Realtime)에 resolutions 추가 (이미 추가돼 있으면 건너뜀)
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'resolutions'
+    ) then
+      alter publication supabase_realtime add table public.resolutions;
+    end if;
   end if;
 end $$;
