@@ -2097,6 +2097,388 @@ button:active {
   text-decoration: none;
 }
 
+.qt-week-ref {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  margin: 0 0 4px;
+  line-height: 1.4;
+}
+
+/* 선생님 전용: 학생 묵상 · 성경 통독 현황판 */
+#teacherMedBoard {
+  display: none;
+}
+body.role-student #teacherMedBoard,
+body.role-student #attTeacherMedSummary {
+  display: none !important;
+}
+.tmb-card {
+  background: #FCFDF9;
+  border: 1.5px solid #DCE9DF;
+  border-radius: var(--radius);
+  padding: 14px 14px 12px;
+  margin-bottom: 14px;
+}
+.tmb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tmb-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand);
+}
+.tmb-sub {
+  margin: 0 0 9px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+.tmb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tmb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid #D6E6DA;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.tmb-chip.warn {
+  background: var(--wait-bg);
+  color: var(--wait);
+  border-color: var(--wait-border);
+}
+.tmb-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.tmb-sort-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.tmb-sort-btn.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+.tmb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tmb-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.tmb-row:active {
+  transform: scale(0.99);
+}
+.tmb-row.selected {
+  border-color: var(--brand-mid);
+  background: #F4FAF6;
+}
+.tmb-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tmb-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.tmb-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.tmb-badge.done {
+  background: var(--present-bg);
+  color: var(--present);
+  border: 1px solid var(--present-border);
+}
+.tmb-badge.todo {
+  background: var(--empty-cell);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+.tmb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.tmb-meta strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.tmb-bar {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: #EEF2EE;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.tmb-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-mid), var(--brand));
+}
+.tmb-recent {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+.tmb-recent b {
+  color: var(--brand);
+  font-weight: 700;
+}
+.tmb-empty {
+  padding: 14px 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.tmb-att-summary {
+  display: none;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.tmb-att-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+body:not(.role-teacher) #teacherMedBoard,
+body:not(.role-teacher) #attTeacherMedSummary {
+  display: none !important;
+}
+
+/* 학생 전용: 우리 반 익명 응원 그래프 */
+#classMotivationBoard {
+  display: none;
+}
+body.role-teacher #classMotivationBoard,
+body:not(.role-student) #classMotivationBoard {
+  display: none !important;
+}
+.gmb-card {
+  background: linear-gradient(160deg, #F7FBF8 0%, #FFFFFF 55%, #F3F9FC 100%);
+  border: 1.5px solid #D9E8DF;
+  border-radius: var(--radius);
+  padding: 14px 14px 12px;
+  margin-bottom: 14px;
+}
+.gmb-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand);
+}
+.gmb-sub {
+  margin: 3px 0 10px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.gmb-my-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.gmb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: var(--brand);
+  border: 1px solid #D6E6DA;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.gmb-section {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px 9px;
+  margin-bottom: 9px;
+}
+.gmb-section:last-child {
+  margin-bottom: 0;
+}
+.gmb-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gmb-sec-head strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.gmb-sec-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gmb-progress {
+  height: 12px;
+  border-radius: 999px;
+  background: #EEF2EE;
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+.gmb-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-mid), var(--brand));
+  transition: width 0.4s ease;
+}
+.gmb-my-line {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.gmb-my-line.done {
+  color: var(--present);
+}
+.gmb-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.gmb-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 20px;
+  min-width: 20px;
+}
+.gmb-val {
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.gmb-col.mine .gmb-val {
+  color: var(--brand);
+  font-weight: 800;
+}
+.gmb-bar-area {
+  width: 100%;
+  max-width: 16px;
+  height: 84px;
+  display: flex;
+  align-items: flex-end;
+}
+.gmb-bar {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 5px 5px 2px 2px;
+}
+.gmb-bar.alt0 {
+  background: #D3E7DA;
+}
+.gmb-bar.alt1 {
+  background: #D3E9F2;
+}
+.gmb-bar.is-me-med {
+  background: var(--brand);
+}
+.gmb-bar.is-me-read {
+  background: var(--brand-terra);
+}
+.gmb-star {
+  height: 14px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.gmb-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.gmb-hint {
+  padding: 10px 4px 4px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.gmb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+.gmb-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
 /* Bible 66-Book Progress Overview (Accordion + Chapter Grid) */
 .bov-summary-card {
   background: var(--surface-soft);
@@ -3297,6 +3679,15 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <button type="button" id="clearSampleBtn">예시 지우기</button>
     </div>
 
+    <!-- 선생님 전용: 오늘의 묵상 요약 카드 -->
+    <div class="card tmb-att-summary" id="attTeacherMedSummary" style="display:none;">
+      <div class="tmb-att-head">
+        <h2 class="tmb-title" style="font-size:14.5px;">📊 오늘의 묵상 현황</h2>
+        <button type="button" class="text-btn" id="attOpenBoardBtn" style="min-height:32px;font-size:12.5px;padding:0 6px;">현황판 열기 →</button>
+      </div>
+      <div class="tmb-chips" id="attTeacherMedChips" style="margin-bottom:0;"></div>
+    </div>
+
     <!-- Sunday selector -->
     <div class="date-bar">
       <button type="button" class="date-nav-btn" id="prevSundayBtn" aria-label="이전 주일">
@@ -3559,6 +3950,28 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         </button>
       </div>
 
+      <!-- 학생 전용: 우리 반 익명 응원 그래프 -->
+      <div class="card gmb-card" id="classMotivationBoard" style="display:none;" aria-label="우리 반 익명 응원 그래프">
+        <h2 class="gmb-title">🌿 우리 반 익명 응원 그래프</h2>
+        <p class="gmb-sub">이름은 보이지 않아요 · 나만 ⭐로 표시</p>
+        <div id="gmbBody"></div>
+      </div>
+
+      <!-- 선생님 전용: 학생 묵상 · 성경 통독 현황판 -->
+      <div class="card tmb-card" id="teacherMedBoard" style="display:none;" aria-label="학생 묵상 및 성경 통독 현황">
+        <div class="tmb-head">
+          <h2 class="tmb-title">📊 학생 묵상 · 통독 현황</h2>
+        </div>
+        <p class="tmb-sub">누가 오늘 묵상했고 누가 꾸준히 성경을 읽고 있는지 한눈에 볼 수 있어요. 학생 이름을 누르면 그 학생의 묵상만 모아 볼 수 있어요.</p>
+        <div class="tmb-chips" id="tmbSummaryChips"></div>
+        <div class="tmb-sort" id="tmbSortRow">
+          <button type="button" class="tmb-sort-btn active" data-tmbsort="todo">미작성 먼저</button>
+          <button type="button" class="tmb-sort-btn" data-tmbsort="name">이름순</button>
+          <button type="button" class="tmb-sort-btn" data-tmbsort="reading">통독 많은 순</button>
+        </div>
+        <div class="tmb-list" id="tmbList"></div>
+      </div>
+
       <div id="medAuthorFilterWrap" style="display:none;">
         <p class="filter-label">학생별 묵상 보기</p>
         <div class="filter-row" id="medAuthorFilterRow"></div>
@@ -3587,13 +4000,14 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           </div>
           <div class="qt-passage-box">
             <p class="qt-passage-ref" id="qtPassageRef">마태복음 1:1 - 5:20</p>
+            <p class="qt-week-ref" id="qtWeekRef" style="display:none;"></p>
             <p class="qt-passage-note" id="qtPassageNote">선택한 날짜의 주차별 공식 진도 본문이에요. 해설과 새번역 원문은 아래 공식 페이지에서 확인해 주세요.</p>
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="secondary-btn" id="qtFillRefBtn" style="flex:1;min-height:38px;font-size:12.5px;padding:0 8px;">구절 넣기</button>
             <button type="button" class="primary-btn" id="qtOpenBibleBtn" style="flex:1.15;min-height:38px;font-size:12.5px;padding:0 8px;">성경으로 열기</button>
           </div>
-          <a class="qt-ext-link" href="https://www.su.or.kr/04books/sub01DailyBible.do">성서유니온 매일성경 공식 안내 ↗</a>
+          <a class="qt-ext-link" href="https://sum.su.or.kr:8888/bible/today" target="_blank" rel="noopener">성서유니온 오늘의 매일성경 공식 안내 ↗</a>
         </aside>
       </div>
 
@@ -4168,6 +4582,24 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     return isoFromDate(new Date());
   }
 
+  // 오늘 날짜(YYYY-MM-DD)를 Asia/Seoul 기준으로 계산 (기기 시간대와 무관)
+  function seoulTodayISO() {
+    try {
+      if (typeof Intl !== "undefined" && Intl.DateTimeFormat) {
+        const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+        let y = "", m = "", d = "";
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          if (p.type === "year") y = p.value;
+          else if (p.type === "month") m = p.value;
+          else if (p.type === "day") d = p.value;
+        }
+        if (y && m && d) return `${y}-${m}-${d}`;
+      }
+    } catch (e) {}
+    return todayISO();
+  }
+
   // Returns the most recent Sunday (or today if today is Sunday)
   function recentSundayISO(refIso) {
     const dt = refIso ? dateFromISO(refIso) : new Date();
@@ -4615,6 +5047,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
   function renderAttendance() {
     populateSundaySelect();
+    if (typeof updateAttTeacherSummary === "function") updateAttTeacherSummary();
     const thisSun = recentSundayISO();
     document.getElementById("goThisSundayBtn").style.display = currentSunday === thisSun ? "none" : "inline-block";
     document.getElementById("sampleBanner").style.display = hasSampleData() ? "flex" : "none";
@@ -5456,6 +5889,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("medRefInput").value = myRef;
     document.getElementById("dailyReflectionInput").value = myText;
     if (typeof renderQtSidePanel === "function") renderQtSidePanel();
+    if (typeof renderTeacherMedBoard === "function") renderTeacherMedBoard();
+    if (typeof renderClassMotivationBoard === "function") renderClassMotivationBoard();
 
     // Author filter (teacher in cloud mode): view every student's meditations
     const filterWrap = document.getElementById("medAuthorFilterWrap");
@@ -5477,7 +5912,12 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         });
         const chips = [{ key: "__all__", label: "전체", count: cloud.meditations.filter(m => (m.text || "").trim()).length }]
           .concat(Object.values(authorMap).sort((a, b) => b.count - a.count));
-        if (medAuthorFilter !== "__all__" && !chips.some(c => c.key === medAuthorFilter)) medAuthorFilter = "__all__";
+        if (medAuthorFilter !== "__all__" && !chips.some(c => c.key === medAuthorFilter)) {
+          // 현황판에서 묵상이 아직 없는 학생을 눌러 들어온 경우에도 그 학생 필터를 유지
+          const picked = (cloud.profiles || []).find(p => p.id === medAuthorFilter && p.role === "student");
+          if (picked) chips.push({ key: picked.id, label: picked.displayName || "학생", count: 0 });
+          else medAuthorFilter = "__all__";
+        }
         filterRow.innerHTML = chips.map(c => `
           <button type="button" class="filter-chip student ${medAuthorFilter === c.key ? "active" : ""}" data-medauthor="${escapeHtml(c.key)}">
             ${escapeHtml(c.label)} <span class="chip-count">${c.count}</span>
@@ -6743,26 +7183,117 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     return YOUTH_QT_SCHEDULE.find(q => iso >= q.start && iso <= q.end) || YOUTH_QT_SCHEDULE[0];
   }
 
+  // 2027년 1~2월호 청소년 매일성경 · 날짜별 공식 본문 (59일 모두 확인)
+  // 출처: 성서유니온선교회 공식 매일성경 읽기표
+  //   https://www.su.or.kr/03bible/daily/bibleCalendar.do (2027년 1월·2월)
+  //   https://www.su.or.kr/03bible/daily/qtView.do?qtType=QT2&year=2027&month=1&day=1 (청소년 QT2)
+  //   https://sum.su.or.kr:8888/bible/today
+  // ch = 본문이 시작하는 마태복음 장 번호(0부터: 0 = 1장)
+  const YOUTH_QT_DAILY = {
+    "2027-01-01": { ref: "마태복음 1:1-17", ch: 0 },
+    "2027-01-02": { ref: "마태복음 1:18-25", ch: 0 },
+    "2027-01-03": { ref: "마태복음 2:1-12", ch: 1 },
+    "2027-01-04": { ref: "마태복음 2:13-23", ch: 1 },
+    "2027-01-05": { ref: "마태복음 3:1-12", ch: 2 },
+    "2027-01-06": { ref: "마태복음 3:13-4:11", ch: 2 },
+    "2027-01-07": { ref: "마태복음 4:12-25", ch: 3 },
+    "2027-01-08": { ref: "마태복음 5:1-12", ch: 4 },
+    "2027-01-09": { ref: "마태복음 5:13-20", ch: 4 },
+    "2027-01-10": { ref: "마태복음 5:21-32", ch: 4 },
+    "2027-01-11": { ref: "마태복음 5:33-48", ch: 4 },
+    "2027-01-12": { ref: "마태복음 6:1-18", ch: 5 },
+    "2027-01-13": { ref: "마태복음 6:19-34", ch: 5 },
+    "2027-01-14": { ref: "마태복음 7:1-12", ch: 6 },
+    "2027-01-15": { ref: "마태복음 7:13-20", ch: 6 },
+    "2027-01-16": { ref: "마태복음 7:21-29", ch: 6 },
+    "2027-01-17": { ref: "마태복음 8:1-13", ch: 7 },
+    "2027-01-18": { ref: "마태복음 8:14-22", ch: 7 },
+    "2027-01-19": { ref: "마태복음 8:23-34", ch: 7 },
+    "2027-01-20": { ref: "마태복음 9:1-13", ch: 8 },
+    "2027-01-21": { ref: "마태복음 9:14-26", ch: 8 },
+    "2027-01-22": { ref: "마태복음 9:27-38", ch: 8 },
+    "2027-01-23": { ref: "마태복음 10:1-15", ch: 9 },
+    "2027-01-24": { ref: "마태복음 10:16-23", ch: 9 },
+    "2027-01-25": { ref: "마태복음 10:24-33", ch: 9 },
+    "2027-01-26": { ref: "마태복음 10:34-42", ch: 9 },
+    "2027-01-27": { ref: "마태복음 11:1-6", ch: 10 },
+    "2027-01-28": { ref: "마태복음 11:7-19", ch: 10 },
+    "2027-01-29": { ref: "마태복음 11:20-30", ch: 10 },
+    "2027-01-30": { ref: "마태복음 12:1-13", ch: 11 },
+    "2027-01-31": { ref: "마태복음 12:14-21", ch: 11 },
+    "2027-02-01": { ref: "마태복음 12:22-37", ch: 11 },
+    "2027-02-02": { ref: "마태복음 12:38-50", ch: 11 },
+    "2027-02-03": { ref: "마태복음 13:1-17", ch: 12 },
+    "2027-02-04": { ref: "마태복음 13:18-23", ch: 12 },
+    "2027-02-05": { ref: "마태복음 13:24-30", ch: 12 },
+    "2027-02-06": { ref: "마태복음 13:31-43", ch: 12 },
+    "2027-02-07": { ref: "마태복음 13:44-50", ch: 12 },
+    "2027-02-08": { ref: "마태복음 13:51-58", ch: 12 },
+    "2027-02-09": { ref: "마태복음 14:1-12", ch: 13 },
+    "2027-02-10": { ref: "마태복음 14:13-21", ch: 13 },
+    "2027-02-11": { ref: "마태복음 14:22-36", ch: 13 },
+    "2027-02-12": { ref: "마태복음 15:1-20", ch: 14 },
+    "2027-02-13": { ref: "마태복음 15:21-28", ch: 14 },
+    "2027-02-14": { ref: "마태복음 15:29-39", ch: 14 },
+    "2027-02-15": { ref: "마태복음 16:1-12", ch: 15 },
+    "2027-02-16": { ref: "마태복음 16:13-20", ch: 15 },
+    "2027-02-17": { ref: "마태복음 16:21-28", ch: 15 },
+    "2027-02-18": { ref: "마태복음 17:1-13", ch: 16 },
+    "2027-02-19": { ref: "마태복음 17:14-27", ch: 16 },
+    "2027-02-20": { ref: "마태복음 18:1-10", ch: 17 },
+    "2027-02-21": { ref: "마태복음 18:11-20", ch: 17 },
+    "2027-02-22": { ref: "마태복음 18:21-35", ch: 17 },
+    "2027-02-23": { ref: "마태복음 19:1-12", ch: 18 },
+    "2027-02-24": { ref: "마태복음 19:13-22", ch: 18 },
+    "2027-02-25": { ref: "마태복음 19:23-30", ch: 18 },
+    "2027-02-26": { ref: "마태복음 20:1-16", ch: 19 },
+    "2027-02-27": { ref: "마태복음 20:17-28", ch: 19 },
+    "2027-02-28": { ref: "마태복음 20:29-34", ch: 19 }
+  };
+
+  function getYouthQtDaily(iso) {
+    return Object.prototype.hasOwnProperty.call(YOUTH_QT_DAILY, iso) ? YOUTH_QT_DAILY[iso] : null;
+  }
+
+  function formatQtDateKor(iso) {
+    const dt = dateFromISO(iso);
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    return `${iso.replace(/-/g, ".")}(${days[dt.getDay()]})`;
+  }
+
   function renderQtSidePanel() {
     const q = getYouthQtForDate(currentMedDate);
+    const daily = getYouthQtDaily(currentMedDate);
     const inRange = currentMedDate >= "2027-01-01" && currentMedDate <= "2027-02-28";
+    const refEl = document.getElementById("qtPassageRef");
+    const weekEl = document.getElementById("qtWeekRef");
+    const noteEl = document.getElementById("qtPassageNote");
     document.getElementById("qtSideBadge").textContent = inRange ? q.label : "2027 1-2월";
-    document.getElementById("qtPassageRef").textContent = q.ref;
-    document.getElementById("qtPassageNote").textContent = inRange
-      ? "청소년 매일성경 주차별 공식 진도 본문이에요. 해설·새번역 원문은 아래 공식 안내에서 볼 수 있어요."
-      : "2027년 1-2월호(마태복음) 첫 주 본문을 미리 보여 드려요. 다음 호가 나오면 말씀해 주세요!";
+    if (daily) {
+      refEl.textContent = `${formatQtDateKor(currentMedDate)} · ${daily.ref}`;
+      if (weekEl) { weekEl.textContent = `${q.label} · ${q.ref}`; weekEl.style.display = "block"; }
+      noteEl.textContent = "선택한 날짜의 청소년 매일성경 공식 본문이에요. 해설과 새번역 원문은 아래 공식 안내에서 확인해 주세요.";
+    } else {
+      refEl.textContent = q.ref;
+      if (weekEl) { weekEl.textContent = ""; weekEl.style.display = "none"; }
+      noteEl.textContent = inRange
+        ? "청소년 매일성경 주차별 공식 진도 본문이에요. 해설·새번역 원문은 아래 공식 안내에서 볼 수 있어요."
+        : "2027년 1-2월호(마태복음) 첫 주 본문을 미리 보여 드려요. 다음 호가 나오면 말씀해 주세요!";
+    }
   }
 
   document.getElementById("qtFillRefBtn").addEventListener("click", () => {
-    const q = getYouthQtForDate(currentMedDate);
+    const daily = getYouthQtDaily(currentMedDate);
+    const q = daily ? { ref: daily.ref } : getYouthQtForDate(currentMedDate);
     document.getElementById("medRefInput").value = q.ref;
     showToast(`"${q.ref}" 구절을 넣었어요`);
   });
 
   document.getElementById("qtOpenBibleBtn").addEventListener("click", () => {
+    const daily = getYouthQtDaily(currentMedDate);
     const q = getYouthQtForDate(currentMedDate);
     bibleBookIdx = q.bookIdx;
-    bibleChapterIdx = q.chIdx;
+    bibleChapterIdx = daily ? daily.ch : q.chIdx;
     sessionStorage.setItem("ui:bbook", String(bibleBookIdx));
     sessionStorage.setItem("ui:bch", String(bibleChapterIdx));
     bibleViewMode = "reader";
@@ -6772,6 +7303,248 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     renderWordSub();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  // ---- 선생님 전용: 학생 묵상 · 성경 통독 현황판 ----
+  let teacherBoardSort = sessionStorage.getItem("ui:boardsort") || "todo";
+  const TOTAL_BIBLE_CHAPTERS = 1189;
+
+  function formatQtDateShort(iso) {
+    const dt = dateFromISO(iso);
+    return `${dt.getMonth() + 1}/${dt.getDate()}`;
+  }
+
+  function previewOneLine(txt, maxLen) {
+    const clean = String(txt || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= maxLen) return clean;
+    return clean.slice(0, maxLen) + "…";
+  }
+
+  function buildTeacherBoardData() {
+    const today = seoulTodayISO();
+    const weekStart = shiftDate(today, -6);
+    const students = (cloud.profiles || []).filter(p => p && p.id && p.role === "student");
+    const meds = cloud.meditations || [];
+    const reads = cloud.readingAll || [];
+    const rows = students.map(s => {
+      let todayDone = false;
+      const weekDates = {};
+      let latest = null;
+      meds.forEach(m => {
+        if (!m || m.ownerId !== s.id) return;
+        const dt = m.date || "";
+        if (!dt) return;
+        if (dt === today) todayDone = true;
+        if (dt >= weekStart && dt <= today) weekDates[dt] = true;
+        const txt = (m.text || "").trim();
+        if (txt && (!latest || dt > latest.date || (dt === latest.date && (m.updatedAt || 0) > (latest.updatedAt || 0)))) {
+          latest = { date: dt, text: txt, ref: m.ref || "", updatedAt: m.updatedAt || 0 };
+        }
+      });
+      let readCount = 0;
+      const seen = {};
+      reads.forEach(r => {
+        if (!r || r.ownerId !== s.id) return;
+        const k = r.bookIdx + ":" + r.chapterIdx;
+        if (seen[k]) return;
+        seen[k] = true;
+        readCount++;
+      });
+      if (readCount > TOTAL_BIBLE_CHAPTERS) readCount = TOTAL_BIBLE_CHAPTERS;
+      return {
+        id: s.id,
+        name: s.displayName || "이름없음",
+        todayDone: todayDone,
+        weekCount: Object.keys(weekDates).length,
+        readCount: readCount,
+        readPct: Math.round((readCount / TOTAL_BIBLE_CHAPTERS) * 1000) / 10,
+        latest: latest
+      };
+    });
+    return {
+      today: today,
+      rows: rows,
+      total: rows.length,
+      todayDoneCount: rows.filter(r => r.todayDone).length,
+      weekActiveCount: rows.filter(r => r.weekCount > 0).length
+    };
+  }
+
+  function renderTeacherMedBoard() {
+    const board = document.getElementById("teacherMedBoard");
+    if (!board) return;
+    const show = isCloud() && cloud.role === "teacher";
+    board.style.display = show ? "block" : "none";
+    if (!show) return;
+    if (teacherBoardSort !== "todo" && teacherBoardSort !== "name" && teacherBoardSort !== "reading") teacherBoardSort = "todo";
+    const data = buildTeacherBoardData();
+    const chipsEl = document.getElementById("tmbSummaryChips");
+    if (chipsEl) {
+      chipsEl.innerHTML = `
+        <span class="tmb-chip ${data.total > 0 && data.todayDoneCount === 0 ? "warn" : ""}">오늘 묵상 ${data.todayDoneCount}/${data.total}명</span>
+        <span class="tmb-chip">최근 7일 활동 ${data.weekActiveCount}명</span>`;
+    }
+    document.querySelectorAll("#tmbSortRow .tmb-sort-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tmbsort === teacherBoardSort);
+    });
+    const listEl = document.getElementById("tmbList");
+    if (!listEl) return;
+    if (data.total === 0) {
+      listEl.innerHTML = `<div class="tmb-empty">아직 가입한 학생 계정이 없어요.<br>학생이 앱에서 계정을 만들면 여기에 묵상과 통독 현황이 나타나요.</div>`;
+      return;
+    }
+    const sorted = data.rows.slice().sort((a, b) => {
+      if (teacherBoardSort === "name") return a.name.localeCompare(b.name, "ko");
+      if (teacherBoardSort === "reading") return (b.readCount - a.readCount) || a.name.localeCompare(b.name, "ko");
+      const av = a.todayDone ? 1 : 0, bv = b.todayDone ? 1 : 0;
+      if (av !== bv) return av - bv;
+      return a.name.localeCompare(b.name, "ko");
+    });
+    listEl.innerHTML = sorted.map(r => {
+      const recentHtml = r.latest
+        ? `<span class="tmb-recent"><b>최근 묵상 ${escapeHtml(formatQtDateShort(r.latest.date))}</b>${r.latest.ref ? ` · ${escapeHtml(r.latest.ref)}` : ""} — ${escapeHtml(previewOneLine(r.latest.text, 46))}</span>`
+        : `<span class="tmb-recent">아직 묵상 기록이 없어요.</span>`;
+      return `
+        <button type="button" class="tmb-row ${medAuthorFilter === r.id ? "selected" : ""}" data-tmbowner="${escapeHtml(r.id)}">
+          <span class="tmb-row-top">
+            <span class="tmb-name">${escapeHtml(r.name)}</span>
+            <span class="tmb-badge ${r.todayDone ? "done" : "todo"}">${r.todayDone ? "✅ 오늘 완료" : "미작성"}</span>
+          </span>
+          <span class="tmb-meta">
+            <span>최근 7일 <strong>${r.weekCount}/7일</strong></span>
+            <span>통독 <strong>${r.readCount.toLocaleString()} / 1,189장</strong> (${r.readPct}%)</span>
+          </span>
+          <span class="tmb-bar"><span class="tmb-bar-fill" style="width:${Math.max(0, Math.min(100, r.readPct))}%"></span></span>
+          ${recentHtml}
+        </button>`;
+    }).join("");
+    listEl.querySelectorAll("[data-tmbowner]").forEach(btn => {
+      btn.addEventListener("click", () => openStudentMedFilter(btn.dataset.tmbowner));
+    });
+  }
+
+  // ---- 학생 전용: 우리 반 익명 응원 그래프 (집계 RPC · 이름/UUID 없음) ----
+  function renderClassMotivationBoard() {
+    const board = document.getElementById("classMotivationBoard");
+    if (!board) return;
+    const show = isCloud() && cloud.role === "student";
+    board.style.display = show ? "block" : "none";
+    if (!show) return;
+    const body = document.getElementById("gmbBody");
+    if (!body) return;
+    if (cloud.classStatsMissing) {
+      body.innerHTML = `<div class="gmb-hint">익명 그래프 집계 SQL을 실행하면 표시돼요.</div>`;
+      return;
+    }
+    const st = cloud.classStats;
+    if (!st || typeof st !== "object" || !Number(st.total_students)) {
+      body.innerHTML = `<div class="gmb-hint">아직 우리 반 친구들의 기록이 없어요. 묵상과 성경 읽기를 시작하면 그래프가 나타나요.</div>`;
+      return;
+    }
+    const total = Number(st.total_students) || 0;
+    const todayDone = Number(st.today_done) || 0;
+    const pct = total > 0 ? Math.round((todayDone / total) * 100) : 0;
+    const avg7 = Number(st.avg_7d) || 0;
+    const avgCh = Number(st.avg_chapters) || 0;
+    const maxCh = Number(st.max_chapters) || 0;
+    const myToday = st.my_today === true;
+    const my7 = Number(st.my_7d) || 0;
+    const myCh = Number(st.my_chapters) || 0;
+    const medBars = Array.isArray(st.med_bars) ? st.med_bars : [];
+    const readBars = Array.isArray(st.read_bars) ? st.read_bars : [];
+
+    function gmbBarsHtml(list, valKey, maxVal, unit, mineClass) {
+      return list.map((b, idx) => {
+        const v = Number(b && b[valKey]) || 0;
+        const pctBar = maxVal > 0 ? Math.max(0, Math.min(100, Math.round((v / maxVal) * 100))) : 0;
+        const isMe = Boolean(b && b.is_me);
+        const cls = isMe ? mineClass : (idx % 2 === 0 ? "alt0" : "alt1");
+        return `<div class="gmb-col ${isMe ? "mine" : ""}" title="${isMe ? "나" : "익명 친구"} · ${v}${unit}">
+          <span class="gmb-val">${v}</span>
+          <span class="gmb-bar-area"><span class="gmb-bar ${cls}" style="height:${pctBar}%"></span></span>
+          <span class="gmb-star">${isMe ? "⭐" : ""}</span>
+        </div>`;
+      }).join("");
+    }
+
+    body.innerHTML = `
+      <div class="gmb-my-chips">
+        <span class="gmb-chip">나 최근 7일 ${my7}일</span>
+        <span class="gmb-chip">나 통독 ${myCh}장</span>
+      </div>
+      <div class="gmb-section">
+        <div class="gmb-sec-head"><strong>오늘 묵상 완료</strong><span>${pct}% 참여 · ${todayDone}/${total}명</span></div>
+        <div class="gmb-progress"><div class="gmb-progress-fill" style="width:${pct}%"></div></div>
+        <div class="gmb-my-line ${myToday ? "done" : ""}">${myToday ? "나: 오늘 완료 ✅" : "나: 아직 전 ✏️"}</div>
+      </div>
+      <div class="gmb-section">
+        <div class="gmb-sec-head"><strong>최근 7일 꾸준함</strong><span>반 평균 ${avg7}일</span></div>
+        <div class="gmb-bars" role="img" aria-label="최근 7일 묵상 일수 익명 막대 그래프, 반 평균 ${avg7}일">${gmbBarsHtml(medBars, "days", 7, "일", "is-me-med")}</div>
+        <div class="gmb-axis"><span>0일</span><span>7일</span></div>
+      </div>
+      <div class="gmb-section">
+        <div class="gmb-sec-head"><strong>성경 통독 장수</strong><span>반 평균 ${avgCh}장 · 최고 ${maxCh}장</span></div>
+        <div class="gmb-bars" role="img" aria-label="성경 통독 장수 익명 막대 그래프, 반 평균 ${avgCh}장, 최고 ${maxCh}장">${gmbBarsHtml(readBars, "chapters", Math.max(maxCh, 1), "장", "is-me-read")}</div>
+        <div class="gmb-axis"><span>0장</span><span>${maxCh}장</span></div>
+      </div>
+      <div class="gmb-legend"><span><i style="background:#D3E7DA"></i>친구</span><span><i style="background:var(--brand)"></i>나 (꾸준함)</span><span><i style="background:var(--brand-terra)"></i>나 (통독)</span></div>
+    `;
+  }
+
+  function openStudentMedFilter(ownerId) {
+    const prof = (cloud.profiles || []).find(p => p.id === ownerId);
+    medAuthorFilter = ownerId;
+    sessionStorage.setItem("ui:medauthor", medAuthorFilter);
+    renderMeditation();
+    const target = document.getElementById("medAuthorFilterWrap");
+    if (target && target.scrollIntoView) {
+      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    }
+    showToast(`${(prof && prof.displayName) || "학생"}의 묵상을 모아 보여요`);
+  }
+
+  function updateAttTeacherSummary() {
+    const box = document.getElementById("attTeacherMedSummary");
+    if (!box) return;
+    const show = isCloud() && cloud.role === "teacher";
+    box.style.display = show ? "block" : "none";
+    if (!show) return;
+    const data = buildTeacherBoardData();
+    const chips = document.getElementById("attTeacherMedChips");
+    if (!chips) return;
+    if (data.total === 0) {
+      chips.innerHTML = `<span class="tmb-chip">아직 가입한 학생 계정이 없어요</span>`;
+      return;
+    }
+    chips.innerHTML = `
+      <span class="tmb-chip ${data.todayDoneCount === 0 ? "warn" : ""}">오늘 묵상 ${data.todayDoneCount}/${data.total}명</span>
+      <span class="tmb-chip">최근 7일 활동 ${data.weekActiveCount}명</span>
+      <span class="tmb-chip">미작성 ${data.total - data.todayDoneCount}명</span>`;
+  }
+
+  document.querySelectorAll("#tmbSortRow .tmb-sort-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      teacherBoardSort = btn.dataset.tmbsort;
+      sessionStorage.setItem("ui:boardsort", teacherBoardSort);
+      renderTeacherMedBoard();
+    });
+  });
+
+  (function wireAttOpenBoardBtn() {
+    const btn = document.getElementById("attOpenBoardBtn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      currentTab = "word";
+      sessionStorage.setItem("ui:tab", currentTab);
+      currentWordSub = "meditation";
+      sessionStorage.setItem("ui:wordsub", "meditation");
+      renderTabState();
+      renderWordSub();
+      const board = document.getElementById("teacherMedBoard");
+      if (board && board.scrollIntoView) {
+        setTimeout(() => board.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      }
+    });
+  })();
 
   // Top Header & Bottom Tab Bar horizontal swipe to switch tabs
   (function wireTabSwipe() {
@@ -7494,7 +8267,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     email: "",
     active: false,
     schemaMissing: false,
+    profiles: [],
     meditations: [],
+    readingAll: [],
+    classStats: null,
+    classStatsMissing: false,
     resolutions: [],
     resMissing: false,
     channel: null,
@@ -7726,7 +8503,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.displayName = pendingDisplayName();
     cloud.active = true;
     cloud.schemaMissing = false;
+    cloud.profiles = [];
     cloud.meditations = [];
+    cloud.readingAll = [];
+    cloud.classStats = null;
+    cloud.classStatsMissing = false;
     cloud.resolutions = [];
     cloud.resMissing = false;
     if (cloud.channel && cloud.sb) {
@@ -7760,7 +8541,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.displayName = "";
     cloud.email = "";
     cloud.schemaMissing = false;
+    cloud.profiles = [];
     cloud.meditations = [];
+    cloud.readingAll = [];
+    cloud.classStats = null;
+    cloud.classStatsMissing = false;
     cloud.resolutions = [];
     cloud.resMissing = false;
     cloud.refreshing = false;
@@ -8019,6 +8804,13 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   function applyCloudMirror(d) {
     const uid = cloud.user.id;
 
+    if (d.profileRows) {
+      cloud.profiles = d.profileRows.map(p => ({
+        id: p.id,
+        displayName: p.display_name || "이름없음",
+        role: p.role === "teacher" ? "teacher" : "student"
+      }));
+    }
     if (!d.students.error) {
       clearPrefix(PREFIX_MEM);
       (d.students.data || []).forEach(s => {
@@ -8056,9 +8848,17 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       cloud.resolutions = (d.resolutions.data || []).map(r => mapResolutionRow(r, d.names, uid));
     }
     if (!d.reading.error) {
+      // 선생님은 전체 학생의 통독 기록을 cloud.readingAll에 보관하되,
+      // 내 기기 미리보기(chread:)에는 내 통독 기록만 반영한다.
+      cloud.readingAll = (d.reading.data || []).map(r => ({
+        ownerId: r.owner_id || uid,
+        bookIdx: Number(r.book_idx),
+        chapterIdx: Number(r.chapter_idx),
+        readDate: r.read_date || ""
+      }));
       clearPrefix(PREFIX_CHREAD);
-      (d.reading.data || []).forEach(r => {
-        localStorage.setItem(`${PREFIX_CHREAD}${r.book_idx}:${r.chapter_idx}`, "1");
+      cloud.readingAll.forEach(r => {
+        if (r.ownerId === uid) localStorage.setItem(`${PREFIX_CHREAD}${r.bookIdx}:${r.chapterIdx}`, "1");
       });
     }
     if (!d.events.error) {
@@ -8133,16 +8933,24 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
       const role = cloud.role;
       const empty = Promise.resolve({ data: [], error: null });
-      const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice, rRes] = await Promise.all([
-        cloud.sb.from("profiles").select("id,display_name"),
+      const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice, rRes, rStats] = await Promise.all([
+        // profiles: 선생님은 RLS로 전체(학생 포함) 프로필을, 학생은 본인 것만 받는다.
+        cloud.sb.from("profiles").select("id,display_name,role"),
         role === "teacher" ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
         role === "teacher" ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
         cloud.sb.from("prayers").select("id,owner_id,title,status,answer_note,created_at,updated_at").order("created_at", { ascending: false }),
         cloud.sb.from("meditations").select("id,owner_id,meditation_date,passage_ref,content,created_at,updated_at").order("meditation_date", { ascending: false }),
-        cloud.sb.from("reading_progress").select("book_idx,chapter_idx,read_date").eq("owner_id", uid),
+        // reading_progress: 선생님은 전체 학생 통독 기록, 학생은 본인 기록만
+        role === "teacher"
+          ? cloud.sb.from("reading_progress").select("owner_id,book_idx,chapter_idx,read_date")
+          : cloud.sb.from("reading_progress").select("owner_id,book_idx,chapter_idx,read_date").eq("owner_id", uid),
         cloud.sb.from("events").select("*").order("start_date", { ascending: true }),
         cloud.sb.from("notices").select("id,body,updated_at").eq("id", "current").maybeSingle(),
-        cloud.sb.from("resolutions").select("id,owner_id,content,is_public,is_active,created_at,updated_at").order("created_at", { ascending: true })
+        cloud.sb.from("resolutions").select("id,owner_id,content,is_public,is_active,created_at,updated_at").order("created_at", { ascending: true }),
+        // 학생 전용: 우리 반 익명 집계 (함수/테이블이 없어도 앱이 멈추지 않도록 밑에서 따로 처리)
+        role === "student" && typeof cloud.sb.rpc === "function"
+          ? cloud.sb.rpc("get_class_motivation_stats")
+          : Promise.resolve({ data: null, error: null })
       ]);
       [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice].forEach(capture);
 
@@ -8161,12 +8969,35 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         resOk = true;
       }
 
+      // 익명 응원 그래프 집계 RPC: 아직 SQL을 실행하지 않았어도(42883/PGRST202) 조용히 안내만
+      if (role === "student") {
+        if (rStats && rStats.error) {
+          const scode = String(rStats.error.code || "");
+          const smsg = String(rStats.error.message || rStats.error.details || "");
+          const fnMissing = scode === "42883" || scode === "PGRST202" || /Could not find the function|does not exist|schema cache/i.test(smsg);
+          if (fnMissing) {
+            if (!cloud.classStatsMissing) console.warn("[cloud] get_class_motivation_stats 함수가 아직 없어요. supabase_schema.sql의 '10. 익명 응원 그래프' SQL을 실행하면 켜져요.");
+            cloud.classStatsMissing = true;
+          } else {
+            console.warn("[cloud] class stats rpc error", rStats.error);
+          }
+          cloud.classStats = null;
+        } else if (rStats) {
+          cloud.classStatsMissing = false;
+          cloud.classStats = rStats.data || null;
+        }
+      } else {
+        cloud.classStatsMissing = false;
+        cloud.classStats = null;
+      }
+
       const names = {};
       (rNames.data || []).forEach(p => { names[p.id] = p.display_name; });
       names[uid] = names[uid] || cloud.displayName;
 
       applyCloudMirror({
         names,
+        profileRows: rNames.data || [],
         students: rStudents,
         attendance: rAtt,
         prayers: rPrayers,

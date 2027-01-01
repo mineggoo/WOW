@@ -243,3 +243,83 @@ begin
     end if;
   end if;
 end $$;
+
+-- ============================================================
+-- 10. 우리 반 익명 응원 그래프 (학생용 집계) — get_class_motivation_stats()
+--    · 학생은 다른 학생의 profiles / meditations / reading_progress 원본 행을
+--      SELECT 할 수 없으므로(RLS), security definer 함수가 '이름·UUID·묵상 본문 없이'
+--      숫자 집계와 is_me(나인지 여부)만 돌려줍니다.
+--    · 반환: total_students, today_done, avg_7d, avg_chapters, max_chapters,
+--            my_today, my_7d, my_chapters, read_bars[{chapters,is_me}],
+--            med_bars[{days,is_me}]
+--    · 여러 번 실행해도 안전합니다.
+-- ============================================================
+create or replace function public.get_class_motivation_stats()
+returns jsonb
+language plpgsql
+security definer
+stable
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_today date := (now() at time zone 'Asia/Seoul')::date;
+  v_total_students int;
+  v_today_done int;
+  v_avg_7d numeric;
+  v_avg_chapters numeric;
+  v_max_chapters int;
+  v_my_7d int;
+  v_my_chapters int;
+  v_my_today bool;
+  v_read_bars jsonb;
+  v_med_bars jsonb;
+begin
+  if v_uid is null then
+    return null;
+  end if;
+
+  select count(*) into v_total_students from public.profiles where role = 'student';
+  select count(distinct m.owner_id) into v_today_done
+    from public.meditations m join public.profiles p on p.id = m.owner_id
+    where p.role = 'student' and m.meditation_date = v_today;
+
+  with st as (
+    select p.id,
+      coalesce((select count(distinct m.meditation_date) from public.meditations m
+        where m.owner_id = p.id and m.meditation_date >= v_today - 6 and m.meditation_date <= v_today), 0) as d7,
+      coalesce((select count(*) from public.reading_progress r where r.owner_id = p.id), 0) as ch
+    from public.profiles p where p.role = 'student'
+  )
+  select
+    coalesce(round(avg(d7)::numeric, 1), 0),
+    coalesce(round(avg(ch)::numeric, 1), 0),
+    coalesce(max(ch), 0),
+    coalesce((select jsonb_agg(jsonb_build_object('chapters', ch, 'is_me', id = v_uid) order by ch desc, id) from st), '[]'::jsonb),
+    coalesce((select jsonb_agg(jsonb_build_object('days', d7, 'is_me', id = v_uid) order by d7 desc, id) from st), '[]'::jsonb)
+  into v_avg_7d, v_avg_chapters, v_max_chapters, v_read_bars, v_med_bars
+  from st;
+
+  select exists(select 1 from public.meditations where owner_id = v_uid and meditation_date = v_today) into v_my_today;
+  select count(distinct meditation_date) into v_my_7d from public.meditations
+    where owner_id = v_uid and meditation_date >= v_today - 6 and meditation_date <= v_today;
+  select count(*) into v_my_chapters from public.reading_progress where owner_id = v_uid;
+
+  return jsonb_build_object(
+    'total_students', v_total_students,
+    'today_done', v_today_done,
+    'avg_7d', v_avg_7d,
+    'avg_chapters', v_avg_chapters,
+    'max_chapters', v_max_chapters,
+    'my_today', v_my_today,
+    'my_7d', v_my_7d,
+    'my_chapters', v_my_chapters,
+    'read_bars', v_read_bars,
+    'med_bars', v_med_bars
+  );
+end;
+$$;
+
+revoke all on function public.get_class_motivation_stats() from public;
+revoke all on function public.get_class_motivation_stats() from anon;
+grant execute on function public.get_class_motivation_stats() to authenticated;
