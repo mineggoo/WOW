@@ -2636,6 +2636,201 @@ body.role-student #noticeBodyInput {
   }
 }
 
+/* ---- 초기 로그인 화면 (#authLanding) · 로그인 확인 중 (#authLoading) ---- */
+body.auth-pending .app-header,
+body.auth-pending main.container,
+body.auth-pending .tab-bar,
+body.auth-pending .verse-action-bar,
+body.auth-locked .app-header,
+body.auth-locked main.container,
+body.auth-locked .tab-bar,
+body.auth-locked .verse-action-bar {
+  display: none !important;
+}
+
+#authLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  background: #FFFFFF;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+body.auth-pending #authLoading { display: flex; }
+
+.auth-badge {
+  width: 76px;
+  height: 76px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  line-height: 1;
+  background: linear-gradient(145deg, #EBF4EE 0%, #F7DFA6 100%);
+  border: 1px solid #D7E8D6;
+  box-shadow: 0 10px 24px rgba(76, 124, 98, 0.14);
+}
+
+#authLanding {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  background:
+    radial-gradient(circle at 10% 4%, rgba(184, 220, 230, 0.42) 0%, rgba(184, 220, 230, 0) 34%),
+    radial-gradient(circle at 92% 10%, rgba(247, 223, 166, 0.46) 0%, rgba(247, 223, 166, 0) 36%),
+    radial-gradient(circle at 50% 104%, rgba(235, 244, 238, 0.95) 0%, rgba(235, 244, 238, 0) 48%),
+    #FFFFFF;
+  padding: calc(26px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+}
+body.auth-locked #authLanding { display: block; }
+
+.auth-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.auth-hero {
+  text-align: center;
+  padding: 10px 0 18px;
+}
+.auth-hero .auth-badge { margin: 0 auto 14px; }
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #2F4A3A;
+  word-break: keep-all;
+}
+.auth-welcome {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+.auth-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 12px 30px rgba(76, 124, 98, 0.10);
+}
+
+.auth-remember {
+  display: none;
+  margin-bottom: 14px;
+  padding: 13px 13px 11px;
+  border-radius: 16px;
+  border: 1px solid #D7E8D6;
+  background: linear-gradient(160deg, #F4FAF1 0%, #FFFDF3 60%, #FDF2D8 100%);
+}
+.auth-remember-who {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2F4A3A;
+  margin-bottom: 10px;
+  word-break: break-all;
+  line-height: 1.45;
+}
+.auth-remember .primary-btn { width: 100%; min-height: 44px; font-size: 14px; }
+.auth-remember-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.auth-link-btn {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 4px 2px;
+  min-height: 28px;
+}
+.auth-link-btn.auth-link-brand { color: var(--brand); }
+
+.auth-keep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.auth-keep-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+.auth-submit-btn { width: 100%; min-height: 48px; flex: none; }
+.auth-msg {
+  display: none;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--absent);
+}
+.auth-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.auth-foot {
+  margin-top: 18px;
+  text-align: center;
+}
+.auth-bible-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 10px;
+  min-height: 36px;
+}
+.auth-foot-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #93A09A;
+}
+
+/* 성경만 보기 모드: 말씀 탭만 열고 출석부·기도·광고·관리 도구는 숨김 */
+body.bible-only .tab-item[data-tab="attendance"],
+body.bible-only .tab-item[data-tab="prayer"],
+body.bible-only .tab-item[data-tab="notice"],
+body.bible-only #headerActionBtn,
+body.bible-only #wordSubTabs .seg-btn[data-sub="meditation"],
+body.bible-only #sub-meditation {
+  display: none !important;
+}
+body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
+
 /* ---- 결단(Resolutions): 랜덤 팝업 · 관리 카드 ---- */
 .res-popup-sheet {
   width: 100%;
@@ -2990,7 +3185,7 @@ body.role-student #noticeBodyInput {
 }
 </style>
 </head>
-<body>
+<body class="auth-pending">
 
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <defs>
@@ -3012,6 +3207,66 @@ body.role-student #noticeBodyInput {
     <symbol id="glyph-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09c-.64.07-1.15.49-1.41 1.09Z"/></symbol>
   </defs>
 </svg>
+
+<!-- 로그인 확인 중 -->
+<div id="authLoading" role="status" aria-live="polite">
+  <div class="auth-badge">🌱</div>
+  <p style="margin:0;">로그인 확인 중...</p>
+</div>
+
+<!-- 초기 로그인 / 회원가입 랜딩 화면 -->
+<div id="authLanding" role="main" aria-label="로그인 및 회원가입">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <div class="auth-badge">🌱</div>
+      <h1 class="auth-title" id="authLandingTitle">청소년부 출석 · 묵상 나눔</h1>
+      <p class="auth-welcome">말씀과 기도, 결단을 함께 나눠요</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-remember" id="authRememberCard">
+        <span class="auth-remember-who" id="authRememberWho"></span>
+        <button type="button" class="primary-btn" id="authRememberGoBtn">이 계정으로 바로 들어가기</button>
+        <div class="auth-remember-links">
+          <button type="button" class="auth-link-btn auth-link-brand" id="authRememberOtherBtn">다른 계정으로 로그인</button>
+          <button type="button" class="auth-link-btn" id="authRememberClearBtn">기억 지우기</button>
+        </div>
+      </div>
+
+      <div class="seg-control" id="landingModeTabs" style="grid-template-columns:repeat(2,1fr);">
+        <button type="button" class="seg-btn active" data-landingmode="login">로그인</button>
+        <button type="button" class="seg-btn" data-landingmode="signup">회원가입</button>
+      </div>
+
+      <form id="landingAuthForm" novalidate>
+        <div class="field" id="landingNameField" style="display:none;">
+          <label for="landingNameInput">이름 (앱에 표시될 이름)</label>
+          <input type="text" class="input" id="landingNameInput" placeholder="예: 김민준" maxlength="20" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="landingEmailInput">이메일</label>
+          <input type="email" class="input" id="landingEmailInput" placeholder="example@email.com" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="landingPasswordInput">비밀번호 (6자 이상)</label>
+          <input type="password" class="input" id="landingPasswordInput" placeholder="6자 이상" minlength="6" autocomplete="current-password" required>
+        </div>
+        <label class="auth-keep-row" for="landingKeepChk">
+          <input type="checkbox" id="landingKeepChk" checked>
+          <span>로그인 상태 유지</span>
+        </label>
+        <p class="auth-msg" id="landingAuthMessage"></p>
+        <button type="submit" class="primary-btn auth-submit-btn" id="landingSubmitBtn">로그인</button>
+      </form>
+      <p class="auth-note">회원가입 직후에는 기본 <strong>학생</strong> 권한이에요. 선생님 계정 권한은 Supabase SQL Editor에서 한 줄로 바꿀 수 있어요.</p>
+    </div>
+
+    <div class="auth-foot">
+      <button type="button" class="auth-bible-link" id="bibleOnlyLinkBtn">로그인 없이 성경 66권만 읽기</button>
+      <span class="auth-foot-hint">출석부와 학생 목록은 로그인 후에만 보여요</span>
+    </div>
+  </div>
+</div>
 
 <header class="app-header" id="appHeader">
   <div class="header-inner">
@@ -3688,7 +3943,7 @@ body.role-student #noticeBodyInput {
     <div id="accountBlock" style="padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--surface-soft);">
       <div style="font-size:13px;font-weight:700;color:var(--brand);margin-bottom:8px;">☁️ 클라우드 계정</div>
       <div id="accountInfoOffline">
-        <p style="margin:0 0 9px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">로그인하면 선생님과 학생이 같은 주소로 출석·기도·말씀·광고를 실시간으로 나눠요. 로그인하지 않아도 성경 66권과 이 기기 저장 모드는 그대로 쓸 수 있어요.</p>
+        <p style="margin:0 0 9px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">로그인하면 선생님과 학생이 같은 주소로 출석·기도·말씀·광고를 실시간으로 나눠요. 로그인하지 않아도 성경 66권은 읽을 수 있어요.</p>
         <button type="button" class="primary-btn" id="openAuthFromSettingsBtn" style="width:100%;min-height:42px;font-size:14px;">☁️ 로그인 · 회원가입</button>
       </div>
       <div id="accountInfoOnline" style="display:none;">
@@ -6514,6 +6769,7 @@ body.role-student #noticeBodyInput {
   // Top Header & Bottom Tab Bar horizontal swipe to switch tabs
   (function wireTabSwipe() {
     function tabOrder() {
+      if (document.body.classList.contains("bible-only")) return ["word"];
       return isCloudStudent() ? ["prayer", "word", "notice"] : ["attendance", "prayer", "word", "notice"];
     }
     function attachSwipe(el) {
@@ -6841,6 +7097,7 @@ body.role-student #noticeBodyInput {
   }
   function maybeAutoShowResolutionPopup() {
     if (resPopupAutoShown) return;
+    if (!isCloud()) return; // 로그인 전(초기 랜딩·성경만 보기)에는 결단 팝업을 띄우지 않음
     if (!getActiveMyResolutions().length) return;
     if (document.querySelector(".modal-backdrop.open")) {
       if (isCloud()) resPopupAutoShown = true;
@@ -7380,15 +7637,25 @@ body.role-student #noticeBodyInput {
     const lib = window.supabase;
     if (!lib || typeof lib.createClient !== "function") {
       cloud.available = false;
+      showAuthLanding({ reset: false });
+      showLandingMessage("로그인 모듈을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.");
       return;
     }
     try {
       cloud.sb = lib.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storageKey: "wow_youth_auth",
+          storage: authStorage
+        }
       });
       cloud.available = true;
     } catch (e) {
       console.warn("[cloud] init failed", e);
+      showAuthLanding({ reset: false });
+      showLandingMessage("로그인 모듈을 준비하지 못했어요. 잠시 후 새로고침해 주세요.");
       return;
     }
     cloud.sb.auth.onAuthStateChange((event, session) => {
@@ -7402,11 +7669,21 @@ body.role-student #noticeBodyInput {
       const session = res && res.data && res.data.session;
       if (session && session.user) {
         enterCloud(session);
-      } else if (localStorage.getItem(KEY_CLOUD_ACTIVE)) {
-        // 이전 클라우드 세션이 로그아웃 없이 끝난 경우: 내 기기 데이터 복원
-        exitCloud({ silent: true });
+      } else {
+        if (cloud.active || localStorage.getItem(KEY_CLOUD_ACTIVE)) {
+          // 이전 클라우드 세션이 로그아웃 없이 끝난 경우: 내 기기 데이터 복원 후 랜딩으로
+          exitCloud({ silent: true });
+        }
+        showAuthLanding({ reset: false });
       }
-    }).catch((e) => console.warn("[cloud] getSession", e));
+    }).catch((e) => {
+      console.warn("[cloud] getSession", e);
+      if (!authResolved) showAuthLanding({ reset: false });
+    });
+    // 세션 확인이 오래 걸리면(네트워크 지연 등) 랜딩 화면으로 넘어갈 수 있게 안전장치
+    setTimeout(() => {
+      if (!authResolved && !cloud.active) showAuthLanding({ reset: false });
+    }, 8000);
 
     cloud.pollTimer = setInterval(() => {
       if (cloud.active && document.visibilityState === "visible") scheduleRefresh(0);
@@ -7453,6 +7730,8 @@ body.role-student #noticeBodyInput {
     wipeMirrorKeys();
     applyRoleUI();
     await pullAll({ force: true });
+    saveLastProfile();
+    showAppAfterLogin();
     if (!cloud.schemaMissing) {
       showToast(cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName} 계정으로 연결됐어요` : `🌱 학생 · ${cloud.displayName} 계정으로 연결됐어요`, 2400);
     }
@@ -7496,9 +7775,13 @@ body.role-student #noticeBodyInput {
     localStorage.removeItem(KEY_CLOUD_BACKUP);
 
     showCloudBanner("");
+    resPopupAutoShown = false;
+    closeModal("resolutionPopupModal");
+    closeModal("settingsModal");
     applyRoleUI();
     renderCurrentTab();
-    if (wasActive && !(opts && opts.silent)) showToast("로그아웃했어요. 내 기기 모드로 돌아왔어요", 2400);
+    showAuthLanding({ reset: true });
+    if (wasActive && !(opts && opts.silent)) showToast("로그아웃했어요. 기억된 계정으로 다시 들어올 수 있어요", 2600);
   }
 
   async function doSignOut() {
@@ -7547,6 +7830,182 @@ body.role-student #noticeBodyInput {
     if (/rate limit|too many/i.test(msg)) return "잠시 후 다시 시도해 주세요. (요청이 너무 많아요)";
     if (/Failed to fetch|NetworkError|network/i.test(msg)) return "인터넷 연결을 확인하고 다시 시도해 주세요.";
     return msg || "잠시 후 다시 시도해 주세요.";
+  }
+
+  // ============================================================
+  // 초기 로그인 랜딩 화면 (#authLanding) · 계정 기억 · 성경만 보기
+  // ============================================================
+  const KEY_LAST_PROFILE = "cloud:lastProfile";
+  const KEY_KEEP_LOGIN = "wow:keep_login";
+  let landingMode = "login";
+  let authResolved = false;
+
+  // "로그인 상태 유지" 체크 여부에 따라 세션 저장 위치(localStorage / sessionStorage)를 고른다
+  function authActiveStorage() {
+    try {
+      if (localStorage.getItem(KEY_KEEP_LOGIN) === "0") return sessionStorage;
+      return localStorage;
+    } catch (e) { return localStorage; }
+  }
+  function authOtherStorage() {
+    try {
+      if (localStorage.getItem(KEY_KEEP_LOGIN) === "0") return localStorage;
+      return sessionStorage;
+    } catch (e) { return sessionStorage; }
+  }
+  const authStorage = {
+    getItem: function (key) {
+      try {
+        const active = authActiveStorage();
+        const v = active.getItem(key);
+        if (v != null) return v;
+        const other = authOtherStorage();
+        const old = other.getItem(key);
+        if (old != null) {
+          active.setItem(key, old);
+          other.removeItem(key);
+          return old;
+        }
+        return null;
+      } catch (e) { return null; }
+    },
+    setItem: function (key, value) {
+      try {
+        authActiveStorage().setItem(key, value);
+        authOtherStorage().removeItem(key);
+      } catch (e) {}
+    },
+    removeItem: function (key) {
+      try {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+      } catch (e) {}
+    }
+  };
+
+  function readLastProfile() {
+    try {
+      const raw = localStorage.getItem(KEY_LAST_PROFILE);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object" || !obj.email) return null;
+      return {
+        email: String(obj.email || ""),
+        displayName: String(obj.displayName || ""),
+        role: obj.role === "teacher" ? "teacher" : "student"
+      };
+    } catch (e) { return null; }
+  }
+  function saveLastProfile() {
+    if (!cloud.email) return;
+    try {
+      localStorage.setItem(KEY_LAST_PROFILE, JSON.stringify({
+        email: cloud.email,
+        displayName: cloud.displayName || String(cloud.email).split("@")[0],
+        role: cloud.role === "teacher" ? "teacher" : "student"
+      }));
+    } catch (e) {}
+  }
+  function renderAuthRememberCard() {
+    const card = document.getElementById("authRememberCard");
+    const who = document.getElementById("authRememberWho");
+    if (!card || !who) return;
+    const p = readLastProfile();
+    if (!p || !p.email) { card.style.display = "none"; who.textContent = ""; return; }
+    const roleLabel = p.role === "teacher" ? "선생님" : "학생";
+    const nm = p.displayName || String(p.email).split("@")[0];
+    who.textContent = `🌱 ${nm}(${roleLabel}) · ${p.email}`;
+    card.style.display = "block";
+  }
+  function refreshLandingTitle() {
+    const el = document.getElementById("authLandingTitle");
+    if (!el) return;
+    let t = "";
+    try { t = localStorage.getItem("cfg:title:attendance") || ""; } catch (e) { t = ""; }
+    el.textContent = t.trim() ? t.trim() : "청소년부 출석 · 묵상 나눔";
+  }
+  function showLandingMessage(msg, isInfo) {
+    const el = document.getElementById("landingAuthMessage");
+    if (!el) return;
+    if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+    el.style.display = "block";
+    el.style.color = isInfo ? "var(--brand)" : "var(--absent)";
+    el.textContent = msg;
+  }
+  function setLandingMode(mode) {
+    landingMode = mode === "signup" ? "signup" : "login";
+    document.querySelectorAll("#landingModeTabs .seg-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.landingmode === landingMode);
+    });
+    const nf = document.getElementById("landingNameField");
+    const ni = document.getElementById("landingNameInput");
+    const pt = document.getElementById("landingPasswordInput");
+    const sb = document.getElementById("landingSubmitBtn");
+    if (nf) nf.style.display = landingMode === "signup" ? "block" : "none";
+    if (ni) ni.required = landingMode === "signup";
+    if (pt) pt.setAttribute("autocomplete", landingMode === "signup" ? "new-password" : "current-password");
+    if (sb) sb.textContent = landingMode === "signup" ? "회원가입" : "로그인";
+    showLandingMessage("");
+  }
+  function initAuthLanding() {
+    refreshLandingTitle();
+    const keep = document.getElementById("landingKeepChk");
+    if (keep) {
+      let v = "1";
+      try { if (localStorage.getItem(KEY_KEEP_LOGIN) === "0") v = "0"; } catch (e) {}
+      keep.checked = v !== "0";
+    }
+    renderAuthRememberCard();
+    setLandingMode("login");
+  }
+  function showAuthLanding(opts) {
+    authResolved = true;
+    document.body.classList.remove("auth-pending");
+    document.body.classList.add("auth-locked");
+    if (opts && opts.reset) {
+      document.body.classList.remove("bible-only");
+      const e1 = document.getElementById("landingEmailInput");
+      const e2 = document.getElementById("landingPasswordInput");
+      const e3 = document.getElementById("landingNameInput");
+      if (e1) e1.value = "";
+      if (e2) e2.value = "";
+      if (e3) e3.value = "";
+      setLandingMode("login");
+    }
+    refreshLandingTitle();
+    renderAuthRememberCard();
+    if (opts && opts.mode) setLandingMode(opts.mode);
+    const landing = document.getElementById("authLanding");
+    if (landing) landing.scrollTop = 0;
+  }
+  function enterBibleOnly() {
+    authResolved = true;
+    document.body.classList.remove("auth-pending", "auth-locked");
+    document.body.classList.add("bible-only");
+    currentTab = "word";
+    sessionStorage.setItem("ui:tab", currentTab);
+    currentWordSub = "bible";
+    sessionStorage.setItem("ui:wordsub", currentWordSub);
+    bibleViewMode = "overview";
+    sessionStorage.setItem("ui:bmode", bibleViewMode);
+    applyRoleUI();
+    renderTabState();
+    renderWordSub();
+    window.scrollTo(0, 0);
+    showToast("로그인 없이 성경 66권을 읽을 수 있어요", 2400);
+  }
+  function showAppAfterLogin() {
+    authResolved = true;
+    const wasBibleOnly = document.body.classList.contains("bible-only");
+    document.body.classList.remove("auth-pending", "auth-locked", "bible-only");
+    if (wasBibleOnly) {
+      // 성경만 보기에서 로그인으로 넘어오면 역할 기본 탭으로
+      currentTab = cloud.role === "teacher" ? "attendance" : "prayer";
+      sessionStorage.setItem("ui:tab", currentTab);
+    }
+    applyRoleUI();
+    renderCurrentTab();
+    window.scrollTo(0, 0);
   }
 
   // ---- Pull & Mirror ----
@@ -8107,11 +8566,11 @@ body.role-student #noticeBodyInput {
   // ---- Auth & Account UI wiring ----
   document.getElementById("cloudChipBtn").addEventListener("click", () => {
     if (isCloud()) openSettingsModal();
-    else openAuthModal("login");
+    else showAuthLanding({ mode: "login" });
   });
   document.getElementById("openAuthFromSettingsBtn").addEventListener("click", () => {
     closeModal("settingsModal");
-    openAuthModal("login");
+    showAuthLanding({ mode: "login" });
   });
   document.getElementById("uploadLocalBtn").addEventListener("click", cloudUploadLocalData);
   document.getElementById("refreshCloudBtn").addEventListener("click", async () => {
@@ -8121,7 +8580,7 @@ body.role-student #noticeBodyInput {
     if (!cloud.schemaMissing) showToast("클라우드 새로고침 완료", 2000);
   });
   document.getElementById("cloudSignOutBtn").addEventListener("click", () => {
-    askConfirm("로그아웃", "클라우드 계정에서 로그아웃하고 내 기기 모드로 돌아갈까요?", () => { doSignOut(); }, "로그아웃");
+    askConfirm("로그아웃", "클라우드 계정에서 로그아웃할까요? 다음에 기억된 계정으로 다시 들어올 수 있어요.", () => { doSignOut(); }, "로그아웃");
   });
   document.querySelectorAll("#authModeTabs .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => setAuthMode(btn.dataset.authmode));
@@ -8169,7 +8628,103 @@ body.role-student #noticeBodyInput {
     }
   });
 
+  // ---- 초기 로그인 랜딩 화면 wiring ----
+  document.querySelectorAll("#landingModeTabs .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => setLandingMode(btn.dataset.landingmode));
+  });
+  document.getElementById("landingEmailInput").addEventListener("input", () => showLandingMessage(""));
+  document.getElementById("landingPasswordInput").addEventListener("input", () => showLandingMessage(""));
+  document.getElementById("landingAuthForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!cloud.sb) {
+      showLandingMessage("로그인 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");
+      return;
+    }
+    const emailEl = document.getElementById("landingEmailInput");
+    const pwEl = document.getElementById("landingPasswordInput");
+    const nameEl = document.getElementById("landingNameInput");
+    const keepChk = document.getElementById("landingKeepChk");
+    const email = emailEl.value.trim();
+    const pw = pwEl.value;
+    const name = nameEl.value.trim();
+    if (!email || !pw) { showLandingMessage("이메일과 비밀번호를 입력해 주세요."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showLandingMessage("이메일 주소 형식을 확인해 주세요."); return; }
+    if (landingMode === "signup" && !name) { showLandingMessage("이름을 입력해 주세요."); return; }
+    if (landingMode === "signup" && pw.length < 6) { showLandingMessage("비밀번호는 6자 이상으로 정해 주세요."); return; }
+    try { localStorage.setItem(KEY_KEEP_LOGIN, (keepChk && keepChk.checked) ? "1" : "0"); } catch (err) {}
+    const btn = document.getElementById("landingSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = landingMode === "signup" ? "가입 중..." : "로그인 중...";
+    showLandingMessage("");
+    try {
+      if (landingMode === "signup") {
+        localStorage.setItem(KEY_CLOUD_PENDING_NAME, name);
+        const res = await cloud.sb.auth.signUp({
+          email: email,
+          password: pw,
+          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+        });
+        if (res.error) { localStorage.removeItem(KEY_CLOUD_PENDING_NAME); throw res.error; }
+        if (res.data && res.data.session && res.data.user) {
+          await enterCloud(res.data.session);
+          showToast("회원가입 완료! 기본 학생 권한으로 시작해요", 2600);
+        } else {
+          showLandingMessage("가입 확인 메일을 보냈어요. 메일함에서 확인 링크를 누른 뒤 '로그인'해 주세요. (메일이 안 보이면 스팸함도 확인해 주세요)", true);
+        }
+      } else {
+        const res = await cloud.sb.auth.signInWithPassword({ email: email, password: pw });
+        if (res.error) throw res.error;
+        if (res.data && res.data.session) await enterCloud(res.data.session);
+      }
+    } catch (err) {
+      showLandingMessage(translateAuthError(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = landingMode === "signup" ? "회원가입" : "로그인";
+    }
+  });
+  document.getElementById("authRememberGoBtn").addEventListener("click", () => {
+    const p = readLastProfile();
+    if (isCloud()) {
+      showAppAfterLogin();
+      showToast("다시 오신 걸 환영해요!", 2200);
+      return;
+    }
+    if (!cloud.available) {
+      showLandingMessage("로그인 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");
+      return;
+    }
+    if (!p) { renderAuthRememberCard(); return; }
+    setLandingMode("login");
+    document.getElementById("landingEmailInput").value = p.email;
+    const pwEl = document.getElementById("landingPasswordInput");
+    pwEl.value = "";
+    showLandingMessage("");
+    setTimeout(() => {
+      try { pwEl.focus(); } catch (err) {}
+    }, 60);
+    showToast("비밀번호만 입력하면 바로 들어갈 수 있어요", 2400);
+  });
+  document.getElementById("authRememberOtherBtn").addEventListener("click", () => {
+    document.getElementById("landingEmailInput").value = "";
+    document.getElementById("landingPasswordInput").value = "";
+    document.getElementById("landingNameInput").value = "";
+    setLandingMode("login");
+    const card = document.getElementById("authRememberCard");
+    if (card) card.style.display = "none";
+    setTimeout(() => {
+      try { document.getElementById("landingEmailInput").focus(); } catch (err) {}
+    }, 50);
+  });
+  document.getElementById("authRememberClearBtn").addEventListener("click", () => {
+    try { localStorage.removeItem(KEY_LAST_PROFILE); } catch (err) {}
+    renderAuthRememberCard();
+    showToast("기억한 계정 정보를 지웠어요", 2200);
+  });
+  document.getElementById("bibleOnlyLinkBtn").addEventListener("click", () => { enterBibleOnly(); });
+
   // ---- Init ----
+  initAuthLanding();
   seedIfFirstTime();
   applyRoleUI();
   renderTabState();
