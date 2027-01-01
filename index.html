@@ -2217,6 +2217,23 @@ body.role-student #attTeacherMedSummary {
   font-weight: 800;
   color: var(--ink);
 }
+.tmb-who {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.tmb-grade {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
 .tmb-badge {
   font-size: 11.5px;
   font-weight: 800;
@@ -3167,6 +3184,27 @@ body.auth-locked #authLanding { display: block; }
   margin: 0;
   accent-color: var(--brand);
 }
+.auth-grade-opt {
+  font-weight: 500;
+  color: #93A09A;
+}
+.auth-grade-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.auth-grade-row .select {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--bg);
+}
+.auth-grade-custom {
+  margin-top: 8px;
+  min-height: 42px;
+  font-size: 14px;
+}
 .auth-submit-btn { width: 100%; min-height: 48px; flex: none; }
 .auth-msg {
   display: none;
@@ -3627,6 +3665,31 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <div class="field" id="landingNameField" style="display:none;">
           <label for="landingNameInput">이름 (앱에 표시될 이름)</label>
           <input type="text" class="input" id="landingNameInput" placeholder="예: 김민준" maxlength="20" autocomplete="name">
+        </div>
+        <div class="field" id="landingGradeField" style="display:none;">
+          <label for="landingGradeSelect">학년 · 반 <span class="auth-grade-opt">(선택)</span></label>
+          <div class="auth-grade-row">
+            <select class="select" id="landingGradeSelect" aria-label="학년 선택">
+              <option value="">학년 선택 안 함</option>
+              <option value="중1">중1</option>
+              <option value="중2">중2</option>
+              <option value="중3">중3</option>
+              <option value="고1">고1</option>
+              <option value="고2">고2</option>
+              <option value="고3">고3</option>
+              <option value="청년/기타">청년/기타</option>
+            </select>
+            <select class="select" id="landingClassSelect" aria-label="반 선택">
+              <option value="">반 선택 안 함</option>
+              <option value="1반">1반</option>
+              <option value="2반">2반</option>
+              <option value="3반">3반</option>
+              <option value="4반">4반</option>
+              <option value="5반">5반</option>
+              <option value="__custom__">직접 입력</option>
+            </select>
+          </div>
+          <input type="text" class="input auth-grade-custom" id="landingClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;">
         </div>
         <div class="field">
           <label for="landingEmailInput">이메일</label>
@@ -4510,6 +4573,31 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <div class="field" id="authNameField" style="display:none;">
         <label for="authNameInput">이름 (앱에 표시될 이름)</label>
         <input type="text" class="input" id="authNameInput" placeholder="예: 김민준" maxlength="20" autocomplete="name">
+      </div>
+      <div class="field" id="authGradeField" style="display:none;">
+        <label for="authGradeSelect">학년 · 반 <span class="auth-grade-opt">(선택)</span></label>
+        <div class="auth-grade-row">
+          <select class="select" id="authGradeSelect" aria-label="학년 선택">
+            <option value="">학년 선택 안 함</option>
+            <option value="중1">중1</option>
+            <option value="중2">중2</option>
+            <option value="중3">중3</option>
+            <option value="고1">고1</option>
+            <option value="고2">고2</option>
+            <option value="고3">고3</option>
+            <option value="청년/기타">청년/기타</option>
+          </select>
+          <select class="select" id="authClassSelect" aria-label="반 선택">
+            <option value="">반 선택 안 함</option>
+            <option value="1반">1반</option>
+            <option value="2반">2반</option>
+            <option value="3반">3반</option>
+            <option value="4반">4반</option>
+            <option value="5반">5반</option>
+            <option value="__custom__">직접 입력</option>
+          </select>
+        </div>
+        <input type="text" class="input auth-grade-custom" id="authClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;">
       </div>
       <div class="field">
         <label for="authEmailInput">이메일</label>
@@ -7353,6 +7441,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       return {
         id: s.id,
         name: s.displayName || "이름없음",
+        gradeGroup: String(s.gradeGroup || "").trim(),
         todayDone: todayDone,
         weekCount: Object.keys(weekDates).length,
         readCount: readCount,
@@ -7406,7 +7495,10 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       return `
         <button type="button" class="tmb-row ${medAuthorFilter === r.id ? "selected" : ""}" data-tmbowner="${escapeHtml(r.id)}">
           <span class="tmb-row-top">
-            <span class="tmb-name">${escapeHtml(r.name)}</span>
+            <span class="tmb-who">
+              <span class="tmb-name">${escapeHtml(r.name)}</span>
+              ${r.gradeGroup ? `<span class="tmb-grade">${escapeHtml(r.gradeGroup)}</span>` : ""}
+            </span>
             <span class="tmb-badge ${r.todayDone ? "done" : "todo"}">${r.todayDone ? "✅ 오늘 완료" : "미작성"}</span>
           </span>
           <span class="tmb-meta">
@@ -8252,6 +8344,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   const KEY_CLOUD_ACTIVE = "cloud:active_v1";
   const KEY_CLOUD_BACKUP = "cloud:backup_v1";
   const KEY_CLOUD_PENDING_NAME = "cloud:pendingName";
+  const KEY_CLOUD_PENDING_GRADE = "cloud:pendingGradeGroup";
   const SCHEMA_MISSING_MSG = "아직 DB 테이블이 생성되지 않았어요. Supabase SQL Editor에서 supabase_schema.sql을 실행해 주세요.";
   const MIRROR_PREFIXES = [PREFIX_MEM, PREFIX_ATT, PREFIX_PRAY, PREFIX_MED, PREFIX_MEDREF, PREFIX_CHREAD, "evt:", "notice:body"];
   const NOTICE_PLACEHOLDER_EDIT = "[청소년부 주간 광고]\n이번 주 주일 예배와 행사를 안내합니다!\n\n위에서 행사를 선택해 '본문에 넣기'를 누르면 날짜·요일·시간·장소·회비가 자동으로 들어가요.";
@@ -8264,6 +8357,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     profile: null,
     role: null,
     displayName: "",
+    gradeGroup: "",
     email: "",
     active: false,
     schemaMissing: false,
@@ -8285,6 +8379,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   };
   let cloudEnterPromise = null;
   let cloudRefreshTimer = null;
+  let syncingStudents = false;
   let medAuthorFilter = sessionStorage.getItem("ui:medauthor") || "__all__";
   let authMode = "login";
 
@@ -8409,6 +8504,52 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       String(cloud.email || "").split("@")[0] || "이름없음";
   }
 
+  // 가입 때 고른 '학년 · 반'을 프로필에 안전하게 채워 넣기 위한 값
+  // (user_metadata 우선 → 로컬 백업 cloud:pendingGradeGroup)
+  function pendingGradeGroup() {
+    const meta = cloud.user && cloud.user.user_metadata;
+    if (meta && Object.prototype.hasOwnProperty.call(meta, "grade_group")) {
+      return String(meta.grade_group || "").trim().slice(0, 30);
+    }
+    try { return String(localStorage.getItem(KEY_CLOUD_PENDING_GRADE) || "").trim().slice(0, 30); } catch (e) { return ""; }
+  }
+
+  // ---- 회원가입 '학년 · 반' 선택 컨트롤 (랜딩 · 모달 공통) ----
+  function gradeFieldEls(prefix) {
+    return {
+      wrap: document.getElementById(prefix + "GradeField"),
+      grade: document.getElementById(prefix + "GradeSelect"),
+      cls: document.getElementById(prefix + "ClassSelect"),
+      custom: document.getElementById(prefix + "ClassCustomInput")
+    };
+  }
+  function syncGradeCustomVisibility(prefix) {
+    const e = gradeFieldEls(prefix);
+    if (!e.cls || !e.custom) return;
+    const isCustom = e.cls.value === "__custom__";
+    e.custom.style.display = isCustom ? "block" : "none";
+    if (!isCustom) e.custom.value = "";
+  }
+  function readGradeGroup(prefix) {
+    const e = gradeFieldEls(prefix);
+    if (!e.grade || !e.cls) return "";
+    const g = String(e.grade.value || "").trim();
+    let c = String(e.cls.value || "").trim();
+    if (c === "__custom__") c = String((e.custom && e.custom.value) || "").trim();
+    if (!g && !c) return "";
+    return (g && c) ? (g + " " + c) : (g || c);
+  }
+  function resetGradeFields(prefix) {
+    const e = gradeFieldEls(prefix);
+    if (e.grade) e.grade.value = "";
+    if (e.cls) e.cls.value = "";
+    if (e.custom) { e.custom.value = ""; e.custom.style.display = "none"; }
+  }
+  function setGradeFieldVisible(prefix, visible) {
+    const e = gradeFieldEls(prefix);
+    if (e.wrap) e.wrap.style.display = visible ? "block" : "none";
+  }
+
   function isUserEditing() {
     if (document.querySelector(".modal-backdrop.open")) return true;
     const el = document.activeElement;
@@ -8501,6 +8642,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.email = user.email || "";
     cloud.role = "student";
     cloud.displayName = pendingDisplayName();
+    cloud.gradeGroup = pendingGradeGroup();
     cloud.active = true;
     cloud.schemaMissing = false;
     cloud.profiles = [];
@@ -8539,6 +8681,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.profile = null;
     cloud.role = null;
     cloud.displayName = "";
+    cloud.gradeGroup = "";
     cloud.email = "";
     cloud.schemaMissing = false;
     cloud.profiles = [];
@@ -8589,6 +8732,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     });
     document.getElementById("authNameField").style.display = authMode === "signup" ? "block" : "none";
     document.getElementById("authNameInput").required = authMode === "signup";
+    setGradeFieldVisible("auth", authMode === "signup");
     document.getElementById("authSubmitBtn").textContent = authMode === "signup" ? "회원가입" : "로그인";
     document.getElementById("authPasswordInput").setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
     showAuthMessage("");
@@ -8608,6 +8752,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("authEmailInput").value = "";
     document.getElementById("authPasswordInput").value = "";
     document.getElementById("authNameInput").value = "";
+    resetGradeFields("auth");
     setAuthMode(mode || "login");
     openModal("authModal");
   }
@@ -8735,6 +8880,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const sb = document.getElementById("landingSubmitBtn");
     if (nf) nf.style.display = landingMode === "signup" ? "block" : "none";
     if (ni) ni.required = landingMode === "signup";
+    setGradeFieldVisible("landing", landingMode === "signup");
     if (pt) pt.setAttribute("autocomplete", landingMode === "signup" ? "new-password" : "current-password");
     if (sb) sb.textContent = landingMode === "signup" ? "회원가입" : "로그인";
     showLandingMessage("");
@@ -8762,6 +8908,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       if (e1) e1.value = "";
       if (e2) e2.value = "";
       if (e3) e3.value = "";
+      resetGradeFields("landing");
       setLandingMode("login");
     }
     refreshLandingTitle();
@@ -8808,7 +8955,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       cloud.profiles = d.profileRows.map(p => ({
         id: p.id,
         displayName: p.display_name || "이름없음",
-        role: p.role === "teacher" ? "teacher" : "student"
+        role: p.role === "teacher" ? "teacher" : "student",
+        gradeGroup: String(p.grade_group || "").trim()
       }));
     }
     if (!d.students.error) {
@@ -8879,6 +9027,80 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     }
   }
 
+  // ---- 선생님 전용: 새로 가입한 학생(profiles.role = 'student')을 출석부(students)로 자동 동기화 ----
+  // · 이미 profile_id로 연결된 행은 그대로 두고 (학년·반이 비어 있으면 보강)
+  // · 프로필 없는 같은 이름의 수동 등록 학생이 있으면 새로 만들지 않고 profile_id만 연결
+  // · 없으면 새 학생 행을 insert
+  // · 오류는 콘솔 경고만 남기고 앱 전체를 멈추지 않는다
+  async function syncStudentsFromProfiles(profileRows, studentsRes) {
+    if (cloud.role !== "teacher" || !cloud.sb) return 0;
+    if (syncingStudents) return 0;
+    if (!studentsRes || studentsRes.error || !Array.isArray(studentsRes.data)) return 0;
+    if (!Array.isArray(profileRows)) return 0;
+    syncingStudents = true;
+    let added = 0, linked = 0;
+    try {
+      const rows = studentsRes.data;
+      const studentProfiles = profileRows.filter(p => p && p.id && p.role === "student");
+      for (let i = 0; i < studentProfiles.length; i++) {
+        const p = studentProfiles[i];
+        const nm = String(p.display_name || "").trim();
+        const gg = String(p.grade_group || "").trim();
+        const already = rows.find(s => s && s.profile_id === p.id);
+        if (already) {
+          if (!String(already.grade_group || "").trim() && gg) {
+            try {
+              const up = await cloud.sb.from("students").update({ grade_group: gg }).eq("id", already.id).select("*").maybeSingle();
+              if (up && up.error) console.warn("[cloud] student grade fill", up.error);
+              else {
+                already.grade_group = gg;
+                if (up && up.data) Object.assign(already, up.data);
+              }
+            } catch (e) { console.warn("[cloud] student grade fill", e); }
+          }
+          continue;
+        }
+        const manual = nm ? rows.find(s => s && !s.profile_id && String(s.name || "").trim() === nm) : null;
+        if (manual) {
+          const patch = { profile_id: p.id };
+          if (!String(manual.grade_group || "").trim() && gg) patch.grade_group = gg;
+          try {
+            const up = await cloud.sb.from("students").update(patch).eq("id", manual.id).select("*").maybeSingle();
+            if (up && up.error) {
+              console.warn("[cloud] student link failed", up.error);
+            } else {
+              Object.assign(manual, patch);
+              if (up && up.data) Object.assign(manual, up.data);
+              linked++;
+            }
+          } catch (e) { console.warn("[cloud] student link", e); }
+          continue;
+        }
+        if (!nm) continue;
+        try {
+          const ins = await cloud.sb.from("students").insert({ profile_id: p.id, name: nm, grade_group: gg }).select("*").maybeSingle();
+          if (ins && ins.error) {
+            if (!isDuplicateError(ins.error)) console.warn("[cloud] student auto insert", ins.error);
+          } else if (ins && ins.data) {
+            rows.push(ins.data);
+            added++;
+          }
+        } catch (e) { console.warn("[cloud] student auto insert", e); }
+      }
+    } catch (e) {
+      console.warn("[cloud] syncStudentsFromProfiles", e);
+    } finally {
+      syncingStudents = false;
+    }
+    const total = added + linked;
+    if (total > 0) {
+      showToast(linked > 0 && added === 0
+        ? `새로 가입한 학생 ${total}명을 출석부에 연결했어요`
+        : `새로 가입한 학생 ${total}명을 출석부에 추가했어요`, 2800);
+    }
+    return total;
+  }
+
   async function pullAll(opts) {
     if (!isCloud() || !cloud.sb) return;
     if (cloud.refreshing) {
@@ -8898,20 +9120,22 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         return r || { data: null, error: null };
       };
 
-      // 1) profile (first login: create default student profile)
+      // 1) profile (first login: create default student profile + 가입 때 고른 학년·반)
       let prof = null;
       {
-        const r = await cloud.sb.from("profiles").select("id,display_name,role").eq("id", uid).maybeSingle();
+        const pcols = "id,display_name,role,grade_group";
+        const r = await cloud.sb.from("profiles").select(pcols).eq("id", uid).maybeSingle();
         if (r.error) {
           capture(r);
         } else if (r.data) {
           prof = r.data;
         } else {
           const nm = pendingDisplayName();
-          const ir = await cloud.sb.from("profiles").insert({ id: uid, display_name: nm, role: "student" }).select("id,display_name,role").maybeSingle();
+          const gg = pendingGradeGroup();
+          const ir = await cloud.sb.from("profiles").insert({ id: uid, display_name: nm, role: "student", grade_group: gg }).select(pcols).maybeSingle();
           if (ir.error) {
             if (isDuplicateError(ir.error)) {
-              const rr = await cloud.sb.from("profiles").select("id,display_name,role").eq("id", uid).maybeSingle();
+              const rr = await cloud.sb.from("profiles").select(pcols).eq("id", uid).maybeSingle();
               if (!rr.error) prof = rr.data;
             } else {
               capture(ir);
@@ -8919,6 +9143,21 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           } else {
             prof = ir.data;
             localStorage.removeItem(KEY_CLOUD_PENDING_NAME);
+            localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
+          }
+        }
+        // 기존 프로필에 학년·반이 비어 있으면 가입 때 저장해 둔 값으로 조용히 보정 (role은 건드리지 않음)
+        if (prof && prof.role !== "teacher" && !String(prof.grade_group || "").trim()) {
+          const gg = pendingGradeGroup();
+          if (gg) {
+            try {
+              const ur = await cloud.sb.from("profiles").update({ grade_group: gg }).eq("id", uid).select(pcols).maybeSingle();
+              if (ur && ur.error) console.warn("[cloud] profile grade fill", ur.error);
+              else if (ur && ur.data) {
+                prof = ur.data;
+                localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
+              }
+            } catch (e) { console.warn("[cloud] profile grade fill", e); }
           }
         }
       }
@@ -8926,16 +9165,18 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         cloud.profile = prof;
         cloud.role = prof.role === "teacher" ? "teacher" : "student";
         cloud.displayName = prof.display_name || pendingDisplayName();
+        cloud.gradeGroup = String(prof.grade_group || "").trim();
       } else if (!cloud.role) {
         cloud.role = "student";
         cloud.displayName = pendingDisplayName();
+        cloud.gradeGroup = pendingGradeGroup();
       }
 
       const role = cloud.role;
       const empty = Promise.resolve({ data: [], error: null });
       const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice, rRes, rStats] = await Promise.all([
         // profiles: 선생님은 RLS로 전체(학생 포함) 프로필을, 학생은 본인 것만 받는다.
-        cloud.sb.from("profiles").select("id,display_name,role"),
+        cloud.sb.from("profiles").select("id,display_name,role,grade_group"),
         role === "teacher" ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
         role === "teacher" ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
         cloud.sb.from("prayers").select("id,owner_id,title,status,answer_note,created_at,updated_at").order("created_at", { ascending: false }),
@@ -8994,6 +9235,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       const names = {};
       (rNames.data || []).forEach(p => { names[p.id] = p.display_name; });
       names[uid] = names[uid] || cloud.displayName;
+
+      // 선생님: 새로 가입한 학생이 아직 출석부에 없으면 자동으로 추가/연결한다.
+      if (role === "teacher") {
+        await syncStudentsFromProfiles(rNames.data || [], rStudents);
+      }
 
       applyCloudMirror({
         names,
@@ -9438,15 +9684,23 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     showAuthMessage("");
     try {
       if (authMode === "signup") {
+        const gg = readGradeGroup("auth");
         localStorage.setItem(KEY_CLOUD_PENDING_NAME, name);
+        if (gg) localStorage.setItem(KEY_CLOUD_PENDING_GRADE, gg);
+        else localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
         const res = await cloud.sb.auth.signUp({
           email,
           password: pw,
-          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+          options: { data: { display_name: name, grade_group: gg }, emailRedirectTo: location.origin + location.pathname }
         });
-        if (res.error) { localStorage.removeItem(KEY_CLOUD_PENDING_NAME); throw res.error; }
+        if (res.error) {
+          localStorage.removeItem(KEY_CLOUD_PENDING_NAME);
+          localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
+          throw res.error;
+        }
         if (res.data && res.data.session && res.data.user) {
           closeModal("authModal");
+          resetGradeFields("auth");
           await enterCloud(res.data.session);
           showToast("회원가입 완료! 기본 학생 권한으로 시작해요", 2600);
         } else {
@@ -9469,6 +9723,10 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   // ---- 초기 로그인 랜딩 화면 wiring ----
   document.querySelectorAll("#landingModeTabs .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => setLandingMode(btn.dataset.landingmode));
+  });
+  ["landing", "auth"].forEach(prefix => {
+    const ge = gradeFieldEls(prefix);
+    if (ge.cls) ge.cls.addEventListener("change", () => syncGradeCustomVisibility(prefix));
   });
   document.getElementById("landingEmailInput").addEventListener("input", () => showLandingMessage(""));
   document.getElementById("landingPasswordInput").addEventListener("input", () => showLandingMessage(""));
@@ -9496,14 +9754,22 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     showLandingMessage("");
     try {
       if (landingMode === "signup") {
+        const gg = readGradeGroup("landing");
         localStorage.setItem(KEY_CLOUD_PENDING_NAME, name);
+        if (gg) localStorage.setItem(KEY_CLOUD_PENDING_GRADE, gg);
+        else localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
         const res = await cloud.sb.auth.signUp({
           email: email,
           password: pw,
-          options: { data: { display_name: name }, emailRedirectTo: location.origin + location.pathname }
+          options: { data: { display_name: name, grade_group: gg }, emailRedirectTo: location.origin + location.pathname }
         });
-        if (res.error) { localStorage.removeItem(KEY_CLOUD_PENDING_NAME); throw res.error; }
+        if (res.error) {
+          localStorage.removeItem(KEY_CLOUD_PENDING_NAME);
+          localStorage.removeItem(KEY_CLOUD_PENDING_GRADE);
+          throw res.error;
+        }
         if (res.data && res.data.session && res.data.user) {
+          resetGradeFields("landing");
           await enterCloud(res.data.session);
           showToast("회원가입 완료! 기본 학생 권한으로 시작해요", 2600);
         } else {
