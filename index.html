@@ -2825,8 +2825,11 @@ body.bible-only .tab-item[data-tab="attendance"],
 body.bible-only .tab-item[data-tab="prayer"],
 body.bible-only .tab-item[data-tab="notice"],
 body.bible-only #headerActionBtn,
+body.bible-only #openSettingsBtn,
 body.bible-only #wordSubTabs .seg-btn[data-sub="meditation"],
-body.bible-only #sub-meditation {
+body.bible-only #sub-meditation,
+body.bible-only #writeMedFromBibleBtn,
+body.bible-only #vabMedBtn {
   display: none !important;
 }
 body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
@@ -4985,6 +4988,10 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   });
 
   function renderWordSub() {
+    if (document.body.classList.contains("bible-only") && currentWordSub !== "bible") {
+      currentWordSub = "bible";
+      sessionStorage.setItem("ui:wordsub", "bible");
+    }
     document.querySelectorAll("#wordSubTabs .seg-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.sub === currentWordSub);
     });
