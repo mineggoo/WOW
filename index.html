@@ -7167,6 +7167,8 @@ body.role-student #noticeBodyInput {
     btn.disabled = false;
     if (!ok) return;
     inp.value = "";
+    resNewIsPublic = false;
+    syncResNewToggle();
     renderResolutions();
     showToast(isPub ? "결단을 추가했어요 (👀 선생님 공개)" : "결단을 추가했어요 (🔒 비공개)");
   });
