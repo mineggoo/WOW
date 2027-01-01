@@ -649,7 +649,8 @@ button:active {
 .member-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-width: 110px;
   flex: 1;
 }
@@ -665,6 +666,128 @@ button:active {
   background: var(--surface-soft);
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+/* 가입 계정 연결 상태 배지 */
+.link-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.link-badge.linked {
+  color: #2F6B4F;
+  background: #DFF3E6;
+  border-color: #A9DCC0;
+}
+
+.link-badge.none {
+  color: #7A8580;
+  background: #F1F3F1;
+  border-color: #E2E6E3;
+  font-weight: 600;
+}
+
+.link-badge.check {
+  color: #9A5A0B;
+  background: #FFF1D6;
+  border-color: #F0C77E;
+}
+
+/* 동명이인 확인 안내 배너 */
+.link-alert-banner {
+  background: var(--wait-bg);
+  border: 1px solid var(--wait-border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--wait);
+}
+
+.link-alert-banner button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--wait-border);
+  background: #FFFFFF;
+  color: var(--wait);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 학생 정보 모달 — 가입 계정 연결 */
+.member-link-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  border: 1px solid #A9DCC0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2F6B4F;
+}
+
+.member-link-current button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.member-link-hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.member-dup-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--wait-bg);
+  border: 1px solid var(--wait-border);
+  font-size: 12px;
+  color: var(--wait);
+}
+
+.member-dup-box .member-dup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.member-dup-box .member-dup-row + .member-dup-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--wait-border);
+}
+
+.member-dup-box button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
 }
 
 .member-actions {
@@ -4173,6 +4296,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <button type="button" id="clearSampleBtn">예시 지우기</button>
     </div>
 
+    <!-- 선생님·목사님 전용: 동명이인 확인 안내 배너 -->
+    <div class="link-alert-banner" id="studentLinkBanner" style="display:none;"></div>
+
     <!-- 목사님 전용: 반별 숨김/표시 바 -->
     <div id="pastorClassBarAttendance"></div>
     <!-- 목사님 전용: 반별 요약 미니 카드 -->
@@ -4825,6 +4951,16 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <div class="field">
         <label for="memberMemoInput">메모 (선택)</label>
         <textarea class="textarea" id="memberMemoInput" style="min-height:70px;" placeholder="안부, 심방 메모, 특이사항 등"></textarea>
+      </div>
+      <div class="field" id="memberLinkField" style="display:none;">
+        <label for="memberLinkSelect">🔗 가입 계정 연결</label>
+        <div class="member-link-current" id="memberLinkCurrent" style="display:none;">
+          <span id="memberLinkWho"></span>
+          <button type="button" class="secondary-btn" id="memberLinkUnlinkBtn">연결 해제</button>
+        </div>
+        <select class="select" id="memberLinkSelect" style="display:none;"></select>
+        <p class="member-link-hint" id="memberLinkHint" style="display:none;"></p>
+        <div class="member-dup-box" id="memberDupWrap" style="display:none;"></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="danger-btn" id="deleteMemberBtn" style="display:none;">삭제</button>
@@ -5915,6 +6051,23 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("goThisSundayBtn").style.display = currentSunday === thisSun ? "none" : "inline-block";
     document.getElementById("sampleBanner").style.display = hasSampleData() ? "flex" : "none";
 
+    // 선생님·목사님 전용: 가입 상태 배지 & 동명이인 확인 안내 배너
+    const linkInsights = (isCloud() && isTeacherRole()) ? computeStudentLinkInsights() : null;
+    const linkBanner = document.getElementById("studentLinkBanner");
+    if (linkBanner) {
+      if (linkInsights && linkInsights.ambiguous.length > 0) {
+        const firstCand = linkInsights.ambiguous[0].candidates && linkInsights.ambiguous[0].candidates[0];
+        linkBanner.innerHTML = `<span>⚠️ 동명이인 확인 필요 · ${linkInsights.ambiguous.length}명 — 이름이 같은 학생이 여러 명이라 자동으로 합치지 않았어요. 학생을 눌러 가입 계정을 연결해 주세요.</span>` +
+          (firstCand ? `<button type="button" id="studentLinkBannerBtn">바로 연결 →</button>` : "");
+        linkBanner.style.display = "flex";
+        const bBtn = document.getElementById("studentLinkBannerBtn");
+        if (bBtn) bBtn.addEventListener("click", () => openEditMember(firstCand.id));
+      } else {
+        linkBanner.style.display = "none";
+        linkBanner.innerHTML = "";
+      }
+    }
+
     const allMembers = getMembers();
     const members = getVisibleMembers();
     document.getElementById("memberCountTitle").textContent = isPastorRole() && members.length !== allMembers.length
@@ -5965,10 +6118,21 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     listEl.innerHTML = members.map(m => {
       const s = getAtt(currentSunday, m.id);
       const groupHtml = m.group ? `<span class="member-group">${escapeHtml(m.group)}</span>` : "";
+      let linkBadgeHtml = "";
+      if (linkInsights) {
+        if (m.profileId) {
+          linkBadgeHtml = `<span class="link-badge linked" title="가입 계정과 연결됨">☁️ 가입</span>`;
+        } else if (linkInsights.unlinkedByKey[normStudentName(m.name)]) {
+          linkBadgeHtml = `<span class="link-badge check" title="같은 이름의 가입 계정이 있어 연결을 확인해 주세요">연결 확인</span>`;
+        } else {
+          linkBadgeHtml = `<span class="link-badge none" title="아직 회원가입하지 않았어요">미가입</span>`;
+        }
+      }
       return `
         <div class="member-card">
           <div class="member-info">
             <button type="button" class="member-name edit-member-btn" data-id="${escapeHtml(m.id)}" style="background:none;border:none;padding:0;text-align:left;cursor:pointer;color:var(--ink);">${escapeHtml(m.name)}</button>
+            ${linkBadgeHtml}
             ${m.birthday ? `<span style="font-size:11.5px;" title="생일 등록됨">🎂</span>` : ""}
             ${m.exam ? `<span style="font-size:10.5px;font-weight:700;color:var(--absent);background:var(--absent-bg);padding:1px 6px;border-radius:999px;">시험</span>` : ""}
             ${groupHtml}
@@ -7114,6 +7278,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("memberMemoInput").value = "";
     syncCallLink("");
     document.getElementById("deleteMemberBtn").style.display = "none";
+    renderMemberLinkUI(null);
     openModal("memberModal");
     setTimeout(() => document.getElementById("memberNameInput").focus(), 60);
   }
@@ -7133,6 +7298,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("memberMemoInput").value = m.memo || "";
     syncCallLink(m.phone || "");
     document.getElementById("deleteMemberBtn").style.display = "inline-block";
+    renderMemberLinkUI(m);
     openModal("memberModal");
   }
 
@@ -7437,6 +7603,21 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       showToast("명단에서 삭제했어요");
     });
   });
+
+  // 학생 정보 모달: 수동 가입 계정 연결 / 연결 해제
+  (function wireMemberLinkUI() {
+    const sel = document.getElementById("memberLinkSelect");
+    if (sel) sel.addEventListener("change", (e) => {
+      const pid = e.target.value;
+      const id = document.getElementById("editMemberId").value;
+      if (pid && id) linkMemberToProfile(id, pid);
+    });
+    const un = document.getElementById("memberLinkUnlinkBtn");
+    if (un) un.addEventListener("click", () => {
+      const id = document.getElementById("editMemberId").value;
+      if (id) unlinkMemberProfile(id);
+    });
+  })();
 
   // Prayer filters & form
   document.querySelectorAll("#prayerFilterRow .filter-chip").forEach(chip => {
@@ -10102,33 +10283,363 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     }
   }
 
-  // ---- 선생님 전용: 새로 가입한 학생(profiles.role = 'student')을 출석부(students)로 자동 동기화 ----
-  // · 이미 profile_id로 연결된 행은 그대로 두고 (학년·반이 비어 있으면 보강)
-  // · 프로필 없는 같은 이름의 수동 등록 학생이 있으면 새로 만들지 않고 profile_id만 연결
-  // · 없으면 새 학생 행을 insert
+  // ---- 학생 ↔ 가입 계정 연결 헬퍼 ----
+  function normStudentName(s) {
+    return String(s || "").replace(/\s+/g, "").toLowerCase();
+  }
+  function normGradeGroup(s) {
+    return String(s || "").trim().replace(/\s+/g, " ");
+  }
+  function getStudentProfiles() {
+    return (cloud.profiles || []).filter(p => p && p.id && p.role === "student");
+  }
+  function getMemberById(id) {
+    const raw = localStorage.getItem(PREFIX_MEM + id);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function writeMemberLocal(m) {
+    if (!m || !m.id) return;
+    localStorage.setItem(PREFIX_MEM + m.id, JSON.stringify(m));
+  }
+  function removeMemberLocal(id) {
+    localStorage.removeItem(PREFIX_MEM + id);
+    const toDel = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX_ATT) && k.endsWith(":" + id)) toDel.push(k);
+    }
+    toDel.forEach(k => localStorage.removeItem(k));
+  }
+  function countAttForMember(id) {
+    let n = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX_ATT) && k.endsWith(":" + id) && localStorage.getItem(k)) n++;
+    }
+    return n;
+  }
+  // 출석부 배지·동명이인 안내 배너용: 미연결 학생과 미연결 가입 계정의 이름 일치 상태
+  function computeStudentLinkInsights() {
+    const profiles = getStudentProfiles();
+    const allMembers = getMembers();
+    const visibleMembers = getVisibleMembers();
+    const linkedByProfile = {};
+    allMembers.forEach(m => { if (m && m.profileId) linkedByProfile[m.profileId] = m; });
+    const unlinkedProfiles = profiles.filter(p => !linkedByProfile[p.id]);
+    const unlinkedByKey = {};
+    unlinkedProfiles.forEach(p => {
+      const k = normStudentName(p.displayName);
+      if (k) (unlinkedByKey[k] = unlinkedByKey[k] || []).push(p);
+    });
+    const visibleUnlinkedByKey = {};
+    visibleMembers.forEach(m => {
+      if (m && !m.profileId) {
+        const k = normStudentName(m.name);
+        if (k) (visibleUnlinkedByKey[k] = visibleUnlinkedByKey[k] || []).push(m);
+      }
+    });
+    const ambiguous = [];
+    unlinkedProfiles.forEach(p => {
+      const k = normStudentName(p.displayName);
+      const cands = k ? (visibleUnlinkedByKey[k] || []) : [];
+      if (cands.length >= 2) ambiguous.push({ profile: p, candidates: cands });
+    });
+    return {
+      profiles: profiles,
+      linkedByProfile: linkedByProfile,
+      unlinkedProfiles: unlinkedProfiles,
+      unlinkedByKey: unlinkedByKey,
+      ambiguous: ambiguous
+    };
+  }
+
+  // 학생 정보 모달 — 선생님·목사님 전용 수동 '🔗 가입 계정 연결/해제' UI
+  function renderMemberLinkUI(member) {
+    const field = document.getElementById("memberLinkField");
+    if (!field) return;
+    const isStaff = isCloud() && isTeacherRole();
+    if (!isStaff || !member || !member.id) {
+      field.style.display = "none";
+      return;
+    }
+    field.style.display = "block";
+    const curBox = document.getElementById("memberLinkCurrent");
+    const whoEl = document.getElementById("memberLinkWho");
+    const sel = document.getElementById("memberLinkSelect");
+    const hint = document.getElementById("memberLinkHint");
+    const dupWrap = document.getElementById("memberDupWrap");
+    if (!curBox || !whoEl || !sel || !hint || !dupWrap) return;
+
+    const profiles = getStudentProfiles();
+    const allMembers = getMembers();
+    const linkedByProfile = {};
+    allMembers.forEach(x => { if (x && x.profileId) linkedByProfile[x.profileId] = x; });
+
+    if (member.profileId) {
+      const p = profiles.find(x => x.id === member.profileId);
+      const pname = p ? p.displayName : "가입";
+      const pcls = p && p.gradeGroup ? ` (${p.gradeGroup})` : "";
+      whoEl.textContent = `☁️ ${pname}${pcls} 계정에 연결됨`;
+      curBox.style.display = "flex";
+      sel.style.display = "none";
+      hint.style.display = "none";
+      dupWrap.style.display = "none";
+      dupWrap.innerHTML = "";
+      return;
+    }
+    curBox.style.display = "none";
+    sel.style.display = "block";
+    const myKey = normStudentName(member.name);
+    const unlinked = profiles.filter(p => !linkedByProfile[p.id]);
+    unlinked.sort((a, b) => {
+      const am = normStudentName(a.displayName) === myKey ? 0 : 1;
+      const bm = normStudentName(b.displayName) === myKey ? 0 : 1;
+      if (am !== bm) return am - bm;
+      return String(a.displayName || "").localeCompare(String(b.displayName || ""), "ko");
+    });
+    const linkedOther = profiles.filter(p => linkedByProfile[p.id] && linkedByProfile[p.id].id !== member.id);
+    const sameNameUnlinked = unlinked.filter(p => normStudentName(p.displayName) === myKey);
+    let html = `<option value="">가입 계정 선택…</option>`;
+    html += unlinked.map(p => {
+      const same = normStudentName(p.displayName) === myKey;
+      const label = `${p.displayName || "이름없음"}${p.gradeGroup ? ` (${p.gradeGroup})` : ""}${same ? " · 같은 이름" : ""}`;
+      return `<option value="${escapeHtml(p.id)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    if (linkedOther.length) {
+      html += `<optgroup label="이미 다른 학생에 연결된 계정">` + linkedOther.map(p => {
+        const other = linkedByProfile[p.id];
+        const label = `${p.displayName || "이름없음"}${p.gradeGroup ? ` (${p.gradeGroup})` : ""} · ${other.name}에 연결됨`;
+        return `<option value="" disabled>${escapeHtml(label)}</option>`;
+      }).join("") + `</optgroup>`;
+    }
+    sel.innerHTML = html;
+    sel.value = "";
+    if (unlinked.length === 0) {
+      sel.disabled = true;
+      hint.textContent = "아직 연결할 가입 계정이 없어요. 학생이 회원가입하면 여기에 나타나요.";
+      hint.style.display = "block";
+    } else {
+      sel.disabled = false;
+      hint.textContent = sameNameUnlinked.length > 0
+        ? `${member.name} 이름의 가입 계정이 ${sameNameUnlinked.length}개 있어요. 맞는 계정을 골라 연결해 주세요.`
+        : "가입한 학생 계정을 고르면 이 학생의 출석·정보·메모에 그대로 합쳐져요.";
+      hint.style.display = "block";
+    }
+
+    // 같은 이름으로 이미 가입된 학생 줄(중복 행)이 있으면 합치기 경로 제공
+    const dupMembers = allMembers.filter(x => x && x.id !== member.id && x.profileId && normStudentName(x.name) === myKey);
+    if (dupMembers.length) {
+      dupWrap.style.display = "block";
+      dupWrap.innerHTML = dupMembers.map(d => {
+        const num = countAttForMember(d.id);
+        return `<div class="member-dup-row">
+          <span>같은 이름의 가입 학생 줄이 따로 있어요: <b>${escapeHtml(d.name)}</b>${d.group ? ` (${escapeHtml(d.group)})` : ""} · 출석 ${num}회</span>
+          <button type="button" class="secondary-btn" data-dup-merge="${escapeHtml(d.id)}">이 기록으로 합치기</button>
+        </div>`;
+      }).join("");
+      dupWrap.querySelectorAll("[data-dup-merge]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const srcId = btn.dataset.dupMerge;
+          const src = getMemberById(srcId);
+          if (!src || !src.profileId) return;
+          const pid = src.profileId;
+          askConfirm("중복 학생 줄 합치기", `"${src.name}" 가입 학생 줄의 출석 기록을 지금 학생 기록에 합치고 중복 줄을 정리할까요?`, () => {
+            mergeMemberRows(member.id, srcId, pid);
+          }, "합치기");
+        });
+      });
+    } else {
+      dupWrap.style.display = "none";
+      dupWrap.innerHTML = "";
+    }
+  }
+
+  function refreshAfterMemberLink(memberId) {
+    const modal = document.getElementById("memberModal");
+    const isOpenFor = modal && modal.classList.contains("open") && document.getElementById("editMemberId").value === memberId;
+    if (isOpenFor) {
+      const m = getMemberById(memberId);
+      if (m) {
+        document.getElementById("memberNameInput").value = m.name || "";
+        document.getElementById("memberGroupInput").value = m.group || "";
+        document.getElementById("memberPhoneInput").value = m.phone || "";
+        document.getElementById("memberBirthdayInput").value = m.birthday || "";
+        document.getElementById("memberContactTimeInput").value = m.contactTime || "";
+        document.getElementById("memberExamInput").value = m.exam || "";
+        document.getElementById("memberMemoInput").value = m.memo || "";
+        syncCallLink(m.phone || "");
+      }
+      renderMemberLinkUI(getMemberById(memberId));
+    }
+    if (currentTab === "attendance") renderAttendance();
+    else renderCurrentTab();
+  }
+
+  async function linkMemberToProfile(memberId, profileId) {
+    if (!isCloud() || !isTeacherRole()) { showToast("선생님·목사님만 가입 계정을 연결할 수 있어요"); return; }
+    const m = getMemberById(memberId);
+    if (!m || !profileId) return;
+    if (m.profileId === profileId) return;
+    const other = getMembers().find(x => x && x.id !== memberId && x.profileId === profileId);
+    if (other) {
+      askConfirm("가입 계정 합치기", `이 계정은 이미 "${other.name}" 학생 줄에 연결돼 있어요. 그 줄의 출석 기록을 지금 학생에게 합치고 중복 줄을 정리할까요?`, () => {
+        mergeMemberRows(memberId, other.id, profileId);
+      }, "합치기");
+      return;
+    }
+    try {
+      const res = await cloud.sb.from("students").update({ profile_id: profileId }).eq("id", memberId).select("*").maybeSingle();
+      if (res && res.error) {
+        if (isDuplicateError(res.error)) {
+          showToast("이 계정은 이미 다른 명단 줄에 연결돼 있어요. 목사님께 정리를 부탁해 주세요.", 3200);
+        } else {
+          handleCloudError(res.error, "가입 계정 연결");
+        }
+        refreshAfterMemberLink(memberId);
+        return;
+      }
+      if (!res || !res.data) {
+        showToast("연결하지 못했어요. 다른 반 학생이거나 권한이 없어요.", 3000);
+        refreshAfterMemberLink(memberId);
+        return;
+      }
+      m.profileId = res.data.profile_id || profileId;
+      writeMemberLocal(m);
+      const p = getStudentProfiles().find(x => x.id === profileId);
+      showToast(`${m.name} 학생을 ${p ? p.displayName : "가입"} 계정에 연결했어요`);
+      refreshAfterMemberLink(memberId);
+    } catch (e) {
+      handleCloudError(e, "가입 계정 연결");
+      refreshAfterMemberLink(memberId);
+    }
+  }
+
+  async function unlinkMemberProfile(memberId) {
+    if (!isCloud() || !isTeacherRole()) { showToast("선생님·목사님만 연결을 해제할 수 있어요"); return; }
+    const m = getMemberById(memberId);
+    if (!m || !m.profileId) return;
+    try {
+      const res = await cloud.sb.from("students").update({ profile_id: null }).eq("id", memberId).select("*").maybeSingle();
+      if (res && res.error) { handleCloudError(res.error, "연결 해제"); refreshAfterMemberLink(memberId); return; }
+      if (!res || !res.data) { showToast("연결을 해제하지 못했어요. 권한을 확인해 주세요.", 2800); refreshAfterMemberLink(memberId); return; }
+      m.profileId = null;
+      writeMemberLocal(m);
+      showToast(`${m.name} 학생의 가입 계정 연결을 해제했어요`);
+      refreshAfterMemberLink(memberId);
+    } catch (e) {
+      handleCloudError(e, "연결 해제");
+      refreshAfterMemberLink(memberId);
+    }
+  }
+
+  // 중복으로 생긴 두 줄(수동 행 + 가입 행)을 수동 행 기준으로 합치기
+  async function mergeMemberRows(targetId, sourceId, profileId) {
+    if (!isCloud() || !isTeacherRole()) { showToast("선생님·목사님만 합칠 수 있어요"); return; }
+    if (!targetId || !sourceId || targetId === sourceId) return;
+    const target = getMemberById(targetId);
+    const source = getMemberById(sourceId);
+    if (!target || !source) return;
+    const pid = profileId || source.profileId;
+    if (!pid) return;
+    try {
+      // 1) 수동 학생의 빈 정보만 중복(가입) 줄에서 보강 — 이미 적힌 값은 덮어쓰지 않음
+      const patch = {};
+      if (!target.phone && source.phone) patch.phone = source.phone;
+      if (!target.birthday && source.birthday) patch.birthday = source.birthday;
+      if (!target.contactTime && source.contactTime) patch.contact_hours = source.contactTime;
+      if (!target.exam && source.exam) patch.exam_period = source.exam;
+      if (!target.memo && source.memo) patch.memo = source.memo;
+      if (Object.keys(patch).length) {
+        const ur = await cloud.sb.from("students").update(patch).eq("id", targetId).select("*").maybeSingle();
+        if (ur && ur.error) { handleCloudError(ur.error, "학생 정보 합치기"); return; }
+        if (!ur || !ur.data) { showToast("학생 정보를 합치지 못했어요. 권한을 확인해 주세요.", 2800); return; }
+      }
+      // 2) 중복 줄의 계정 연결을 잠시 풀고 → 대상 줄에 연결 (profile_id unique 제약)
+      const u1 = await cloud.sb.from("students").update({ profile_id: null }).eq("id", sourceId).select("*").maybeSingle();
+      if (u1 && u1.error) { handleCloudError(u1.error, "중복 줄 정리"); return; }
+      if (!u1 || !u1.data) { showToast("중복 줄을 정리할 권한이 없어요. 목사님께 부탁해 주세요.", 3000); return; }
+      const u2 = await cloud.sb.from("students").update({ profile_id: pid }).eq("id", targetId).select("*").maybeSingle();
+      if (u2 && u2.error) {
+        try { await cloud.sb.from("students").update({ profile_id: pid }).eq("id", sourceId); } catch (e2) {}
+        handleCloudError(u2.error, "가입 계정 연결");
+        return;
+      }
+      if (!u2 || !u2.data) {
+        try { await cloud.sb.from("students").update({ profile_id: pid }).eq("id", sourceId); } catch (e2) {}
+        showToast("가입 계정을 연결하지 못했어요. 권한을 확인해 주세요.", 2800);
+        return;
+      }
+      // 3) 중복 줄의 출석 기록을 대상 줄로 옮기기 (이미 체크된 날짜는 대상 줄 값 유지)
+      const moves = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(PREFIX_ATT) || !k.endsWith(":" + sourceId)) continue;
+        const md = /^att:(\d{4}-\d{2}-\d{2}):/.exec(k);
+        if (!md) continue;
+        const st = localStorage.getItem(k);
+        if (!st) continue;
+        const date = md[1];
+        if (!localStorage.getItem(`${PREFIX_ATT}${date}:${targetId}`)) {
+          localStorage.setItem(`${PREFIX_ATT}${date}:${targetId}`, st);
+          moves.push({ student_id: targetId, sunday_date: date, status: st, updated_at: new Date().toISOString() });
+        }
+      }
+      if (moves.length) {
+        try {
+          const ar = await cloud.sb.from("attendance").upsert(moves, { onConflict: "student_id,sunday_date" });
+          if (ar && ar.error) console.warn("[cloud] attendance merge", ar.error);
+        } catch (e) { console.warn("[cloud] attendance merge", e); }
+      }
+      // 4) 중복 줄 삭제 (그 줄에 남아 있던 출석은 cascade로 함께 정리)
+      let delWarn = false;
+      try {
+        const dr = await cloud.sb.from("students").delete().eq("id", sourceId);
+        if (dr && dr.error) { delWarn = true; console.warn("[cloud] duplicate row delete", dr.error); }
+      } catch (e) { delWarn = true; console.warn("[cloud] duplicate row delete", e); }
+      // 5) 로컬 거울 갱신
+      removeMemberLocal(sourceId);
+      const fresh = mapStudentRow(u2.data);
+      writeMemberLocal(fresh);
+      refreshAfterMemberLink(targetId);
+      if (delWarn) showToast(`${fresh.name || target.name} 학생으로 연결은 했지만 중복 줄은 아직 남아 있어요`, 3200);
+      else showToast(`${fresh.name || target.name} 학생으로 가입 계정과 기록을 합쳤어요`);
+    } catch (e) {
+      handleCloudError(e, "학생 줄 합치기");
+    }
+  }
+
+  // ---- 선생님·목사님 전용: 새로 가입한 학생(profiles.role = 'student')을 출석부(students)로 자동 동기화 ----
+  // · 이미 profile_id로 연결된 행은 그대로 두고 (학년·반이 비어 있으면 보강, 개인정보·출석·메모는 절대 덮어쓰지 않음)
+  // · 1순위: 이름(공백 제거) + 학년·반 모두 일치하는 미연결 수동 학생이 정확히 1명 → profile_id 자동 연결
+  // · 2순위: 반이 비었거나 안 맞아도, 이름이 정확히 일치하는 미연결 수동 학생이 1명뿐이면 자동 연결 (수동 학생의 반 유지)
+  // · 후보가 2명 이상(동명이인)이면 자동 연결·새 행 추가 모두 건너뛰고 선생님이 직접 고르게 둔다
+  // · 매칭되는 수동 학생이 없을 때만 새 학생 행을 insert (중복 행 방지)
   // · 오류는 콘솔 경고만 남기고 앱 전체를 멈추지 않는다
   async function syncStudentsFromProfiles(profileRows, studentsRes) {
     if (cloud.role !== "teacher" && cloud.role !== "pastor") return 0;
     if (syncingStudents) return 0;
     if (!studentsRes || studentsRes.error || !Array.isArray(studentsRes.data)) return 0;
     if (!Array.isArray(profileRows)) return 0;
+    const isPastor = cloud.role === "pastor";
+    const myCls = normGradeGroup(cloud.gradeGroup);
+    if (!isPastor && !myCls) return 0;
     syncingStudents = true;
     let added = 0, linked = 0;
+    const linkedNames = [];
     try {
       const rows = studentsRes.data;
-      let studentProfiles = profileRows.filter(p => p && p.id && p.role === "student");
-      if (cloud.role === "teacher") {
-        const myCls = String(cloud.gradeGroup || "").trim();
-        if (!myCls) { syncingStudents = false; return 0; }
-        studentProfiles = studentProfiles.filter(p => String(p.grade_group || "").trim() === myCls);
-      }
+      const studentProfiles = profileRows.filter(p => p && p.id && p.role === "student");
       for (let i = 0; i < studentProfiles.length; i++) {
         const p = studentProfiles[i];
         const nm = String(p.display_name || "").trim();
-        const gg = String(p.grade_group || "").trim();
+        const nmKey = normStudentName(nm);
+        const gg = normGradeGroup(p.grade_group);
+
+        // (1) 이미 연결된 학생 행: 선생님이 적은 정보는 그대로 두고, 비어 있는 학년·반만 조용히 보강
         const already = rows.find(s => s && s.profile_id === p.id);
         if (already) {
-          if (!String(already.grade_group || "").trim() && gg) {
+          if (!normGradeGroup(already.grade_group) && gg && (isPastor || gg === myCls)) {
             try {
               const up = await cloud.sb.from("students").update({ grade_group: gg }).eq("id", already.id).select("*").maybeSingle();
               if (up && up.error) console.warn("[cloud] student grade fill", up.error);
@@ -10140,23 +10651,45 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           }
           continue;
         }
-        const manual = nm ? rows.find(s => s && !s.profile_id && String(s.name || "").trim() === nm) : null;
-        if (manual) {
+        if (!nmKey) continue;
+
+        // (2) 미연결 수동 학생 후보 (이름 정규화 일치 · 선생님은 본인 담당 반 학생만)
+        let sameName = rows.filter(s => s && !s.profile_id && normStudentName(s.name) === nmKey);
+        if (!isPastor) sameName = sameName.filter(s => normGradeGroup(s.grade_group) === myCls);
+
+        let target = null;
+        // 1순위: 이름 + 학년·반 모두 일치하는 후보가 정확히 1명
+        if (gg) {
+          const exact = sameName.filter(s => normGradeGroup(s.grade_group) === gg);
+          if (exact.length === 1) target = exact[0];
+          else if (exact.length >= 2) continue; // 동명이인 — 자동 병합 보류
+        }
+        // 2순위: 반이 비었거나 안 맞아도 이름이 정확히 일치하는 후보가 1명뿐이면 연결
+        if (!target) {
+          if (sameName.length === 1) target = sameName[0];
+          else if (sameName.length >= 2) continue; // 동명이인 — 자동 병합도 새 행 추가도 하지 않음
+        }
+        if (target) {
           const patch = { profile_id: p.id };
-          if (!String(manual.grade_group || "").trim() && gg) patch.grade_group = gg;
+          // 수동 학생의 반이 비어 있고 학생 계정에 반이 있을 때만 채움 (수동 학생의 반·정보·출석은 보존)
+          if (!normGradeGroup(target.grade_group) && gg && (isPastor || gg === myCls)) patch.grade_group = gg;
           try {
-            const up = await cloud.sb.from("students").update(patch).eq("id", manual.id).select("*").maybeSingle();
+            const up = await cloud.sb.from("students").update(patch).eq("id", target.id).select("*").maybeSingle();
             if (up && up.error) {
               console.warn("[cloud] student link failed", up.error);
-            } else {
-              Object.assign(manual, patch);
-              if (up && up.data) Object.assign(manual, up.data);
+            } else if (up && up.data) {
+              Object.assign(target, patch);
+              Object.assign(target, up.data);
               linked++;
+              linkedNames.push(String(target.name || nm).trim());
             }
           } catch (e) { console.warn("[cloud] student link", e); }
           continue;
         }
-        if (!nm) continue;
+
+        // (3) 매칭되는 수동 학생이 없을 때만 새 학생 행 추가 (중복 행 방지)
+        // 선생님은 학생 계정의 반이 본인 담당 반과 같을 때만 명단에 추가
+        if (!isPastor && gg !== myCls) continue;
         try {
           const ins = await cloud.sb.from("students").insert({ profile_id: p.id, name: nm, grade_group: gg }).select("*").maybeSingle();
           if (ins && ins.error) {
@@ -10174,9 +10707,16 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     }
     const total = added + linked;
     if (total > 0) {
-      showToast(linked > 0 && added === 0
-        ? `새로 가입한 학생 ${total}명을 출석부에 연결했어요`
-        : `새로 가입한 학생 ${total}명을 출석부에 추가했어요`, 2800);
+      if (linked > 0 && added > 0) {
+        showToast(`기존 학생 기록 ${linked}명을 가입 계정과 연결하고, 새 학생 ${added}명을 추가했어요`, 3200);
+      } else if (linked > 0) {
+        const first = linkedNames[0] || "학생";
+        showToast(linked === 1
+          ? `${first} 학생의 기존 기록과 가입 계정을 연결했어요!`
+          : `${first} 외 ${linked - 1}명 학생의 기존 기록과 가입 계정을 연결했어요!`, 3200);
+      } else {
+        showToast(`새로 가입한 학생 ${added}명을 출석부에 추가했어요`, 2800);
+      }
     }
     return total;
   }
