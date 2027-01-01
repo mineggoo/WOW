@@ -5566,7 +5566,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     "주시옥", "주옵소서", "옵소서", "바랍니다", "원합니다", "소원합니다", "믿습니다", "있기를", "되기를",
     "할수있도록", "할수있게", "있게해주세요", "하게해주세요", "잘되도록", "잘할", "수있도록", "감사합니다",
     "감사해요", "사랑해요", "주셨으면", "주시기를", "해주세요", "해주시길", "기도해", "기도할", "기도하고",
-    "주세", "많아", "다가와서"
+    "주세", "많아", "다가와서", "보게", "지내"
   ]);
   const PRAYER_SUFFIXES = [
     "해주세요", "해주시길", "주시옵소서", "주시옥", "주시고", "주시길", "하시옵소서", "하시길", "하시고",
@@ -6917,6 +6917,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         const authorMap = {};
         cloud.meditations.forEach(m => {
           if (!m.ownerId) return;
+          if (isPastorRole() && !isClassVisible(classOfProfileId(m.ownerId))) return;
           if (!authorMap[m.ownerId]) {
             authorMap[m.ownerId] = {
               key: m.ownerId,
@@ -6926,7 +6927,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           }
           if ((m.text || "").trim()) authorMap[m.ownerId].count++;
         });
-        const chips = [{ key: "__all__", label: "전체", count: cloud.meditations.filter(m => (m.text || "").trim()).length }]
+        const chips = [{ key: "__all__", label: "전체", count: cloud.meditations.filter(m => (m.text || "").trim() && (!isPastorRole() || isClassVisible(classOfProfileId(m.ownerId)))).length }]
           .concat(Object.values(authorMap).sort((a, b) => b.count - a.count));
         if (medAuthorFilter !== "__all__" && !chips.some(c => c.key === medAuthorFilter)) {
           // 현황판에서 묵상이 아직 없는 학생을 눌러 들어온 경우에도 그 학생 필터를 유지
