@@ -11120,7 +11120,84 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       renderCurrentTab();
     },
     setSunday: function (iso) { currentSunday = iso; sessionStorage.setItem("ui:sunday", iso); },
-    stopPoll: function () { if (cloud.pollTimer) { clearInterval(cloud.pollTimer); cloud.pollTimer = null; } }
+    stopPoll: function () { if (cloud.pollTimer) { clearInterval(cloud.pollTimer); cloud.pollTimer = null; } },
+    setup: function (scenario) {
+      if (cloud.pollTimer) { clearInterval(cloud.pollTimer); cloud.pollTimer = null; }
+      const seoulParts = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+      const sp = {}; seoulParts.forEach(x => { sp[x.type] = x.value; });
+      const seoul = sp.year + '-' + sp.month + '-' + sp.day;
+      const now = Date.now();
+      Object.keys(localStorage).forEach(k => { if (/^(mem:|att:|pray:|pastor:hiddenClasses)/.test(k)) localStorage.removeItem(k); });
+      pastorHiddenClasses = [];
+      const allMembers = [
+        {id:'m1', name:'김민준', group:'중2 1반', profileId:'p_s1', createdAt:1},
+        {id:'m2', name:'이서연', group:'중2 1반', profileId:'p_s2', createdAt:2},
+        {id:'m3', name:'박하은', group:'고1 1반', profileId:'p_s3', createdAt:3},
+        {id:'m4', name:'최예준', group:'', profileId:'p_s4', createdAt:4}
+      ];
+      const allPrayers = [
+        {id:'p1', ownerId:'p_s1', authorName:'김민준', text:'진로를 잘 선택할 수 있도록 기도해 주세요. 시험이 다가와서 불안해요.', status:'wait', note:'', isIntercession:true, isAnonymous:false, date:'2027-01-01', createdAt:now-1000},
+        {id:'p2', ownerId:'p_s2', authorName:'이서연', text:'가족이 평안하고 건강할 수 있도록 기도해 주세요. 시험 준비도 잘 되게 해 주세요.', status:'wait', note:'', isIntercession:true, isAnonymous:true, date:'2027-01-01', createdAt:now-2000},
+        {id:'p3', ownerId:'p_s3', authorName:'박하은', text:'진학 진로 고민이 많아요. 친구와 잘 지내게 해 주세요.', status:'wait', note:'', isIntercession:false, isAnonymous:false, date:'2027-01-01', createdAt:now-3000},
+        {id:'p4', ownerId:'p_s4', authorName:'최예준', text:'건강을 회복하고 시험도 잘 보게 해 주세요.', status:'yes', note:'감사해요', isIntercession:true, isAnonymous:true, date:'2027-01-01', createdAt:now-4000},
+        {id:'p5', ownerId:'p_s1', authorName:'김민준', text:'매일 성경 읽기를 잘 할 수 있도록 기도해 주세요. 진로와 시험', status:'wait', note:'', isIntercession:false, isAnonymous:false, date:'2027-01-01', createdAt:now-5000}
+      ];
+      const allAtt = [
+        {id:'a1', student_id:'m1', sunday_date:'2026-12-27', status:'present'},
+        {id:'a2', student_id:'m2', sunday_date:'2026-12-27', status:'late'},
+        {id:'a3', student_id:'m3', sunday_date:'2026-12-27', status:'present'},
+        {id:'a4', student_id:'m4', sunday_date:'2026-12-27', status:'absent'}
+      ];
+      const profiles = [
+        {id:'p_pastor', display_name:'이찬혁', role:'pastor', grade_group:''},
+        {id:'p_t1', display_name:'김선생', role:'teacher', grade_group:'중2 1반'},
+        {id:'p_t2', display_name:'박선생', role:'teacher', grade_group:'고1 1반'},
+        {id:'p_s1', display_name:'김민준', role:'student', grade_group:'중2 1반'},
+        {id:'p_s2', display_name:'이서연', role:'student', grade_group:'중2 1반'},
+        {id:'p_s3', display_name:'박하은', role:'student', grade_group:'고1 1반'},
+        {id:'p_s4', display_name:'최예준', role:'student', grade_group:''}
+      ];
+      const c = cloud;
+      let me = 'p_pastor', role = 'pastor', name = '이찬혁', cls = '';
+      let memIds = ['m1','m2','m3','m4'], prayIds = ['p1','p2','p3','p4','p5'];
+      let interLeak = false;
+      if (scenario === 'teacher') { me = 'p_t1'; role = 'teacher'; name = '김선생'; cls = '중2 1반'; memIds = ['m1','m2']; prayIds = ['p1']; interLeak = true; }
+      else if (scenario === 'teacher2') { me = 'p_t2'; role = 'teacher'; name = '박선생'; cls = ''; memIds = []; prayIds = []; interLeak = true; }
+      else if (scenario === 'student') { me = 'p_s2'; role = 'student'; name = '이서연'; cls = '중2 1반'; memIds = []; prayIds = ['p2']; interLeak = true; }
+      allMembers.filter(m => memIds.indexOf(m.id) >= 0).forEach(m => localStorage.setItem('mem:' + m.id, JSON.stringify(m)));
+      allAtt.filter(a => memIds.indexOf(a.student_id) >= 0).forEach(a => localStorage.setItem('att:' + a.sunday_date + ':' + a.student_id, a.status));
+      allPrayers.filter(p => prayIds.indexOf(p.id) >= 0).forEach(p => localStorage.setItem('pray:' + p.id, JSON.stringify(p)));
+      c.active = true;
+      c.user = {id: me, email: me + '@test.local'};
+      c.profile = {id: me, role: role, display_name: name, grade_group: cls};
+      c.role = role; c.displayName = name; c.gradeGroup = cls; c.email = me + '@test.local';
+      c.schemaMissing = false; c.resMissing = false; c.intercessionMissing = false; c.prayerFlagsMissing = false;
+      c.profiles = profiles.map(p => ({id:p.id, displayName:p.display_name, role:p.role, gradeGroup:p.grade_group}));
+      c.meditations = [
+        {id:'md1', ownerId:'p_s1', authorName:'김민준', date:seoul, ref:'마태복음 1:1', text:'예수님의 족보를 보며 하나님의 약속을 믿어요', createdAt:now, updatedAt:now},
+        {id:'md2', ownerId:'p_s3', authorName:'박하은', date:seoul, ref:'마태복음 1:2', text:'오늘 말씀 감사합니다', createdAt:now, updatedAt:now}
+      ];
+      c.readingAll = []; c.resolutions = []; c.classStats = null;
+      c.intercession = [
+        {id:'ic1', title:allPrayers[0].text, status:'wait', answerNote:'', isAnonymous:false, isMine:(me === 'p_s1'), authorName:'김민준', gradeGroup:'중2 1반', createdAt:now-1000, date:'2027-01-01'},
+        {id:'ic2', title:allPrayers[1].text, status:'wait', answerNote:'', isAnonymous:true, isMine:(me === 'p_s2'), authorName:(interLeak ? '이서연' : '이서연'), gradeGroup:(interLeak ? '중2 1반' : '중2 1반'), createdAt:now-2000, date:'2027-01-01'},
+        {id:'ic3', title:allPrayers[3].text, status:'yes', answerNote:'감사해요', isAnonymous:true, isMine:false, authorName:'최예준', gradeGroup:'', createdAt:now-4000, date:'2027-01-01'}
+      ];
+      if (scenario === 'teacher' || scenario === 'teacher2' || scenario === 'student') {
+        c.intercession[1].authorName = '이서연'; c.intercession[1].gradeGroup = '중2 1반';
+        c.intercession[2].authorName = '최예준'; c.intercession[2].gradeGroup = '';
+      }
+      currentSunday = '2026-12-27';
+      sessionStorage.setItem('ui:sunday', currentSunday);
+      applyRoleUI();
+      showAppAfterLogin();
+      setTabForTest('attendance');
+      return {scenario, seoul, chip: document.getElementById('cloudChipBtn').textContent};
+      function setTabForTest(tab) {
+        currentTab = tab; sessionStorage.setItem('ui:tab', tab);
+        renderTabState(); renderCurrentTab();
+      }
+    }
   };
 })();
 
