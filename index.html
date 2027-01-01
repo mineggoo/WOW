@@ -2310,8 +2310,8 @@ body.role-student #attTeacherMedSummary {
   gap: 8px;
   margin-bottom: 8px;
 }
-body:not(.role-teacher) #teacherMedBoard,
-body:not(.role-teacher) #attTeacherMedSummary {
+body:not(.role-teacher):not(.role-pastor) #teacherMedBoard,
+body:not(.role-teacher):not(.role-pastor) #attTeacherMedSummary {
   display: none !important;
 }
 
@@ -2958,7 +2958,7 @@ body:not(.role-student) #classMotivationBoard {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
-  max-width: 138px;
+  max-width: 176px;
   overflow: hidden;
   text-overflow: ellipsis;
   flex-shrink: 0;
@@ -3031,8 +3031,433 @@ body.role-student #noticeBodyInput {
   .cloud-chip {
     padding: 0 8px;
     font-size: 11px;
-    max-width: 112px;
+    max-width: 132px;
   }
+}
+
+/* ---- 3단계 역할(목사님·선생님·학생) & 목사님 전용 도구 ---- */
+.cloud-chip.chip-pastor {
+  background: #FFF8E6;
+  border-color: #D9B45B;
+  color: #7A5A12;
+  font-weight: 800;
+}
+.cloud-chip.chip-teacher {
+  background: #FFFFFF;
+  border-color: var(--brand-mid);
+  color: var(--brand);
+}
+
+/* 목사님: 반별 숨김/표시 바 */
+.pastor-bar {
+  background: #FCFDF9;
+  border: 1.5px solid #DCE9DF;
+  border-radius: var(--radius);
+  padding: 11px 12px 10px;
+  margin-bottom: 12px;
+}
+.pastor-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pastor-bar-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7A5A12;
+}
+.pastor-showall-btn {
+  min-height: 34px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  background: none;
+  border: none;
+  white-space: nowrap;
+}
+.pastor-bar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pclass-chip {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-mid);
+  background: #FFFFFF;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pclass-chip.all-chip {
+  background: var(--brand-soft);
+  border-color: var(--line);
+}
+.pclass-chip.hidden-class {
+  background: #F1F2EF;
+  border-color: #D8DCD5;
+  color: #98A09A;
+}
+.pclass-chip.hidden-class .pc-name {
+  text-decoration: line-through;
+}
+
+/* 반별 요약 미니 카드 */
+.class-summary-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+.class-summary-row::-webkit-scrollbar { display: none; }
+.cls-card {
+  flex: 0 0 auto;
+  min-width: 116px;
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 8px 11px;
+}
+.cls-card-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--brand);
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+.cls-card-line {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.cls-card-line strong { color: var(--ink); }
+
+/* 목사님: 기도제목 키워드 분석 */
+.kw-card {
+  background: #FFFCF3;
+  border: 1.5px solid #F0DFB4;
+  border-radius: var(--radius);
+  padding: 13px 13px 11px;
+  margin-bottom: 12px;
+}
+.kw-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.kw-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #7A5A12;
+}
+.kw-sub { font-size: 11.5px; color: var(--ink-muted); }
+.kw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+.kw-chip {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #E7D3A0;
+  background: #FFFFFF;
+  color: #7A5A12;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.kw-chip.active {
+  background: #B98B2E;
+  border-color: #B98B2E;
+  color: #FFFFFF;
+}
+.kw-count {
+  font-size: 11px;
+  font-weight: 800;
+  background: #F5E7C4;
+  color: #7A5A12;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+.kw-chip.active .kw-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+.kw-empty { font-size: 12px; color: var(--ink-muted); }
+.kw-search-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.kw-input { flex: 1; min-width: 0; min-height: 38px; font-size: 13px; }
+.kw-clear { flex: none; min-height: 38px; padding: 0 12px; font-size: 12px; }
+.kw-active {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7A5A12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kw-active button {
+  min-height: 30px;
+  font-size: 11.5px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
+/* 중보기도 나눔 */
+.ic-card {
+  background: #F7FBF8;
+  border: 1.5px solid #D9E8DF;
+  border-radius: var(--radius);
+  padding: 13px 13px 11px;
+  margin-top: 16px;
+}
+.ic-head { margin-bottom: 4px; }
+.ic-title {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--brand);
+}
+.ic-sub { font-size: 11.5px; color: var(--ink-muted); }
+.ic-hint {
+  font-size: 12px;
+  color: var(--wait);
+  background: var(--wait-bg);
+  border: 1px solid var(--wait-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+.ic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ic-item {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.ic-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.ic-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.ic-author {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--brand);
+}
+.ic-author.anon { color: #5F6B65; }
+.ic-anon-pastor {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7A5A12;
+  background: #FFF3D6;
+  border: 1px solid #E7D3A0;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.ic-grade {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.ic-mine {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.ic-status {
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.ic-status.wait { background: var(--wait-bg); color: var(--wait); border: 1px solid var(--wait-border); }
+.ic-status.yes { background: var(--yes-bg); color: var(--yes); border: 1px solid var(--yes-border); }
+.ic-status.no { background: var(--no-bg); color: var(--no); border: 1px solid var(--no-border); }
+.ic-text {
+  margin: 4px 0 3px;
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ic-note { font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+.ic-date { font-size: 11px; color: var(--ink-muted); }
+.ic-empty {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 10px 6px;
+  line-height: 1.5;
+}
+
+/* 기도 모달 체크박스 & 카드 배지 */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+}
+.check-row + .check-row { margin-top: 6px; }
+.check-row input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--brand);
+  flex-shrink: 0;
+}
+.check-row.disabled { opacity: 0.45; }
+.prayer-badges {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-left: 2px;
+}
+.prayer-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.prayer-badge.inter {
+  background: #FFF3D6;
+  color: #7A5A12;
+  border: 1px solid #E7D3A0;
+}
+.prayer-badge.anon {
+  background: #EEF2EE;
+  color: #636F69;
+  border: 1px solid #D8DCD5;
+}
+
+/* 목사님: 구성원·역할·반 관리 */
+.rm-row {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 11px;
+  margin-bottom: 8px;
+  background: #FFFFFF;
+}
+.rm-row.rm-me {
+  border-color: var(--brand-mid);
+  background: #F7FBF8;
+}
+.rm-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+.rm-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-weight: 500;
+  margin-left: 4px;
+}
+.rm-fields {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.rm-fields .select {
+  flex: 0.95;
+  min-width: 0;
+  min-height: 38px;
+  font-size: 12.5px;
+  padding: 6px 8px;
+}
+.rm-fields .input {
+  flex: 1.25;
+  min-width: 0;
+  min-height: 38px;
+  font-size: 12.5px;
+}
+.rm-save {
+  flex: none;
+  min-height: 38px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+.teacher-class-box {
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: #FFFFFF;
+  margin: 8px 0;
+}
+.teacher-class-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand);
+  margin-bottom: 6px;
+}
+.teacher-class-current {
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 4px;
 }
 
 /* ---- 초기 로그인 화면 (#authLanding) · 로그인 확인 중 (#authLoading) ---- */
@@ -3706,7 +4131,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <p class="auth-msg" id="landingAuthMessage"></p>
         <button type="submit" class="primary-btn auth-submit-btn" id="landingSubmitBtn">로그인</button>
       </form>
-      <p class="auth-note">회원가입 직후에는 기본 <strong>학생</strong> 권한이에요. 선생님 계정 권한은 Supabase SQL Editor에서 한 줄로 바꿀 수 있어요.</p>
+      <p class="auth-note">회원가입 직후에는 기본 <strong>학생</strong> 권한이에요. 선생님·목사님 권한은 목사님께서 앱 설정이나 Supabase SQL Editor에서 바꿀 수 있어요.</p>
     </div>
 
     <div class="auth-foot">
@@ -3735,12 +4160,23 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 <main class="container">
   <div class="cloud-notice" id="cloudNotice" style="display:none;"><span id="cloudNoticeText"></span></div>
 
+  <!-- 선생님 담당 반 미배정 안내 -->
+  <div class="cloud-notice" id="teacherClassBanner" style="display:none;">
+    <span>담당 반이 아직 정해지지 않았어요. 설정에서 담당 반을 선택하면 그 반 학생들의 출석·기도·묵상을 볼 수 있어요.</span>
+    <button type="button" class="secondary-btn" id="teacherClassBannerBtn" style="min-height:36px;margin-top:8px;font-size:12.5px;width:100%;">⚙️ 담당 반 선택하기</button>
+  </div>
+
   <!-- TAB 1: 출석부 -->
   <section class="view active" id="view-attendance" aria-label="출석부">
     <div class="sample-banner" id="sampleBanner" style="display:none;">
       <span>체험용 예시 학생과 기도제목이 들어 있어요.</span>
       <button type="button" id="clearSampleBtn">예시 지우기</button>
     </div>
+
+    <!-- 목사님 전용: 반별 숨김/표시 바 -->
+    <div id="pastorClassBarAttendance"></div>
+    <!-- 목사님 전용: 반별 요약 미니 카드 -->
+    <div class="class-summary-row" id="attClassSummary" style="display:none;"></div>
 
     <!-- 선생님 전용: 오늘의 묵상 요약 카드 -->
     <div class="card tmb-att-summary" id="attTeacherMedSummary" style="display:none;">
@@ -3833,6 +4269,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
   <!-- TAB 2: 기도 -->
   <section class="view" id="view-prayer" aria-label="기도제목">
+    <!-- 목사님 전용: 반별 숨김/표시 바 -->
+    <div id="pastorClassBarPrayer"></div>
+
     <p class="filter-label" id="prayerStudentLabel">학생별 보기</p>
     <div class="filter-row" id="prayerStudentRow"></div>
 
@@ -3844,7 +4283,31 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <button type="button" class="filter-chip" data-filter="no">No <span class="chip-count" id="cntNo">0</span></button>
     </div>
 
+    <!-- 목사님 전용: 기도제목 키워드 분석 -->
+    <div class="kw-card" id="prayerKeywordCard" style="display:none;" aria-label="기도제목 키워드 분석">
+      <div class="kw-head">
+        <h2 class="kw-title">🔎 기도제목 키워드 분석</h2>
+        <span class="kw-sub" id="kwSummary"></span>
+      </div>
+      <div class="kw-chips" id="kwChips"></div>
+      <div class="kw-search-row">
+        <input type="text" class="input kw-input" id="pastorKeywordInput" placeholder="키워드 검색 (예: 진로, 시험)" maxlength="20">
+        <button type="button" class="secondary-btn kw-clear" id="kwClearBtn">선택 해제</button>
+      </div>
+      <div class="kw-active" id="kwActiveLine" style="display:none;"></div>
+    </div>
+
     <div class="prayer-list" id="prayerList"></div>
+
+    <!-- 중보기도 나눔 (모든 역할) -->
+    <div class="ic-card" id="intercessionCard" aria-label="중보기도 나눔">
+      <div class="ic-head">
+        <h2 class="ic-title">🙏 함께 기도해요 (중보기도 나눔)</h2>
+        <span class="ic-sub">중보기도로 신청된 기도제목을 함께 나눠요</span>
+      </div>
+      <div class="ic-hint" id="intercessionHint" style="display:none;"></div>
+      <div class="ic-list" id="intercessionList"></div>
+    </div>
   </section>
 
   <!-- TAB 3: 말씀 (성경 전체 + 오늘의 묵상 분리) -->
@@ -3971,6 +4434,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
     <!-- Sub-tab: Daily Meditation -->
     <div id="sub-meditation" style="display:none;">
+      <!-- 목사님 전용: 반별 숨김/표시 바 -->
+      <div id="pastorClassBarMeditation"></div>
       <!-- 결단: 나의 결단 (앱 열 때 랜덤 팝업) -->
       <div class="card res-card" id="resMyCard">
         <div class="res-card-head">
@@ -4019,6 +4484,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <p class="gmb-sub">이름은 보이지 않아요 · 나만 ⭐로 표시</p>
         <div id="gmbBody"></div>
       </div>
+
+      <!-- 목사님 전용: 반별 요약 미니 카드 -->
+      <div class="class-summary-row" id="medClassSummary" style="display:none;"></div>
 
       <!-- 선생님 전용: 학생 묵상 · 성경 통독 현황판 -->
       <div class="card tmb-card" id="teacherMedBoard" style="display:none;" aria-label="학생 묵상 및 성경 통독 현황">
@@ -4389,6 +4857,18 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <label for="prayerTextInput">기도제목</label>
         <textarea class="textarea" id="prayerTextInput" placeholder="함께 기도하고 싶은 제목을 적어 주세요." required></textarea>
       </div>
+      <div class="field" id="prayerShareField">
+        <label>나눔 설정</label>
+        <label class="check-row" for="prayerIntercessionChk">
+          <input type="checkbox" id="prayerIntercessionChk">
+          <span>🙏 중보기도 신청 (다른 학생·선생님 기도 탭에도 표시)</span>
+        </label>
+        <label class="check-row disabled" id="prayerAnonRow" for="prayerAnonChk">
+          <input type="checkbox" id="prayerAnonChk" disabled>
+          <span>🔒 익명으로 올리기 (학생·선생님엔 '익명', 목사님만 실명 확인)</span>
+        </label>
+        <p id="prayerFlagsHint" style="display:none;margin:6px 0 0;font-size:11.5px;color:var(--wait);line-height:1.45;">중보기도·익명 설정은 Supabase SQL을 실행하면 켜져요. 지금은 일반 기도제목으로 저장돼요.</p>
+      </div>
       <div class="field">
         <label>상태</label>
         <div class="status-group" id="modalStatusGroup">
@@ -4429,6 +4909,40 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <div id="accountInfoOnline" style="display:none;">
         <div id="accountWho" style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px;"></div>
         <div id="accountEmail" style="font-size:12px;color:var(--ink-muted);margin-bottom:9px;word-break:break-all;"></div>
+
+        <!-- 선생님: 담당 반 선택 -->
+        <div class="teacher-class-box" id="teacherClassBlock" style="display:none;">
+          <div class="teacher-class-label">🏫 담당 반</div>
+          <div class="teacher-class-current" id="teacherClassCurrent"></div>
+          <div id="teacherClassPicker" style="display:none;">
+            <div class="auth-grade-row" id="tchrGradeField">
+              <select class="select" id="tchrGradeSelect" aria-label="담당 학년 선택">
+                <option value="">학년 선택</option>
+                <option value="중1">중1</option>
+                <option value="중2">중2</option>
+                <option value="중3">중3</option>
+                <option value="고1">고1</option>
+                <option value="고2">고2</option>
+                <option value="고3">고3</option>
+                <option value="청년/기타">청년/기타</option>
+              </select>
+              <select class="select" id="tchrClassSelect" aria-label="담당 반 선택">
+                <option value="">반 선택</option>
+                <option value="1반">1반</option>
+                <option value="2반">2반</option>
+                <option value="3반">3반</option>
+                <option value="4반">4반</option>
+                <option value="5반">5반</option>
+                <option value="__custom__">직접 입력</option>
+              </select>
+            </div>
+            <input type="text" class="input auth-grade-custom" id="tchrClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;margin-top:6px;">
+            <button type="button" class="primary-btn" id="teacherClassSaveBtn" style="width:100%;min-height:38px;margin-top:8px;font-size:13px;">담당 반 저장</button>
+          </div>
+          <div id="teacherClassLockedHint" style="display:none;font-size:11.5px;color:var(--ink-muted);line-height:1.45;">이미 배정된 반은 목사님만 변경할 수 있어요.</div>
+        </div>
+
+        <button type="button" class="secondary-btn" id="openRoleManageBtn" style="display:none;width:100%;min-height:40px;margin-bottom:6px;font-size:13.5px;">👥 구성원 · 역할 · 반 관리</button>
         <div id="accountSchemaHint" style="display:none;font-size:12px;color:var(--absent);line-height:1.5;margin-bottom:9px;">아직 DB 테이블이 생성되지 않았어요. Supabase SQL Editor에서 <strong>supabase_schema.sql</strong>을 실행해 주세요.</div>
         <div id="accountResHint" style="display:none;font-size:12px;color:var(--wait);line-height:1.5;margin-bottom:9px;">아직 <strong>resolutions</strong> 테이블이 없어서 결단은 이 기기에만 저장되고 있어요. supabase_schema.sql의 <strong>9. 결단</strong> 추가분을 실행해 주세요.</div>
         <button type="button" class="secondary-btn" id="uploadLocalBtn" style="width:100%;min-height:42px;margin-bottom:6px;font-size:13.5px;display:none;">⬆️ 내 기기 데이터 클라우드로 올리기</button>
@@ -4614,6 +5128,20 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       </div>
     </form>
     <p style="margin:10px 0 0;font-size:12px;color:var(--ink-muted);text-align:center;line-height:1.5;">회원가입 직후에는 기본 <strong>학생</strong> 권한이에요. 선생님 계정 권한은 Supabase SQL Editor에서 한 줄로 바꿀 수 있어요.</p>
+  </div>
+</div>
+
+<!-- 목사님 전용: 구성원 · 역할 · 반 관리 모달 -->
+<div class="modal-backdrop" id="roleManageModal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="roleManageTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="roleManageTitle">👥 구성원 · 역할 · 반 관리</h2>
+      <button type="button" class="icon-btn" data-close="roleManageModal" aria-label="닫기">
+        <svg class="glyph"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">목사님만 역할과 반을 바꿀 수 있어요. 역할을 고치고 반을 입력한 뒤 <strong>저장</strong>을 누르면 바로 반영돼요.</p>
+    <div id="roleManageList" style="max-height:56vh;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -4873,6 +5401,238 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   }
 
+  // ---- 3단계 역할 · 반별 숨김/표시 · 기도 키워드 헬퍼 ----
+  const PASTOR_HIDDEN_KEY = "pastor:hiddenClasses";
+
+  function classKeyOf(gg) {
+    const s = String(gg || "").trim();
+    return s ? s : "__none__";
+  }
+  function classLabelOf(key) {
+    return key === "__none__" ? "미배정" : String(key);
+  }
+  function savePastorHidden() {
+    try { localStorage.setItem(PASTOR_HIDDEN_KEY, JSON.stringify(pastorHiddenClasses)); } catch (e) {}
+  }
+  function isClassHiddenForPastor(key) {
+    return isPastorRole() && pastorHiddenClasses.indexOf(key) >= 0;
+  }
+  function isClassVisible(gg) {
+    return !isClassHiddenForPastor(classKeyOf(gg));
+  }
+  function togglePastorClass(key) {
+    const idx = pastorHiddenClasses.indexOf(key);
+    if (idx >= 0) pastorHiddenClasses.splice(idx, 1);
+    else pastorHiddenClasses.push(key);
+    savePastorHidden();
+    rerenderAfterPastorFilter();
+  }
+  function showAllPastorClasses() {
+    pastorHiddenClasses = [];
+    savePastorHidden();
+    rerenderAfterPastorFilter();
+  }
+  function rerenderAfterPastorFilter() {
+    if (currentTab === "attendance") renderAttendance();
+    else if (currentTab === "prayer") renderPrayers();
+    else if (currentTab === "word") {
+      if (currentWordSub === "meditation") renderMeditation();
+      else renderPastorBars();
+    } else renderPastorBars();
+  }
+  function getVisibleMembers() {
+    const allMembers = getMembers();
+    if (!isPastorRole()) return allMembers;
+    return allMembers.filter(m => isClassVisible(m.group));
+  }
+  function getPastorClassKeys() {
+    const keys = [];
+    function add(gg) {
+      const k = classKeyOf(gg);
+      if (keys.indexOf(k) < 0) keys.push(k);
+    }
+    (cloud.profiles || []).forEach(p => { if (p && p.role === "student") add(p.gradeGroup); });
+    getMembers().forEach(m => add(m.group));
+    keys.sort((a, b) => {
+      if (a === "__none__") return 1;
+      if (b === "__none__") return -1;
+      return a.localeCompare(b, "ko");
+    });
+    return keys;
+  }
+  function classOfProfileId(ownerId) {
+    if (!ownerId) return "";
+    const prof = (cloud.profiles || []).find(p => p && p.id === ownerId);
+    return prof ? String(prof.gradeGroup || "").trim() : "";
+  }
+  function prayerClassOf(p) {
+    if (!p) return "";
+    if (p.ownerId) {
+      const prof = (cloud.profiles || []).find(x => x && x.id === p.ownerId);
+      if (prof) return String(prof.gradeGroup || "").trim();
+    }
+    const nm = String(p.authorName || "").trim();
+    if (nm) {
+      const mem = getMembers().find(m => m && m.name === nm);
+      if (mem) return String(mem.group || "").trim();
+    }
+    return "";
+  }
+
+  function renderPastorBars() {
+    const barIds = ["pastorClassBarAttendance", "pastorClassBarPrayer", "pastorClassBarMeditation"];
+    barIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!isPastorRole()) { el.style.display = "none"; el.innerHTML = ""; return; }
+      el.style.display = "block";
+      const keys = getPastorClassKeys();
+      const hiddenCount = pastorHiddenClasses.filter(k => keys.indexOf(k) >= 0).length;
+      const chips = [`<button type="button" class="pclass-chip all-chip" data-pclass-all="1">전체 👁</button>`]
+        .concat(keys.map(k => {
+          const hid = pastorHiddenClasses.indexOf(k) >= 0;
+          return `<button type="button" class="pclass-chip ${hid ? "hidden-class" : ""}" data-pclass-toggle="${escapeHtml(k)}" aria-pressed="${hid ? "true" : "false"}"><span class="pc-name">${escapeHtml(classLabelOf(k))}</span> <span class="pc-eye">${hid ? "🙈 숨김" : "👁 표시"}</span></button>`;
+        }));
+      el.innerHTML = `<div class="pastor-bar">
+        <div class="pastor-bar-head">
+          <span class="pastor-bar-title">✝️ 반별 보기 · 숨김/표시</span>
+          ${hiddenCount > 0 ? `<button type="button" class="pastor-showall-btn" data-pclass-all="1">숨긴 반 ${hiddenCount}개 (다시 보기)</button>` : `<span style="font-size:11.5px;color:var(--ink-muted);">반 칩을 눌러 숨기거나 다시 표시</span>`}
+        </div>
+        <div class="pastor-bar-chips">${chips.join("")}</div>
+      </div>`;
+      el.querySelectorAll("[data-pclass-all]").forEach(btn => btn.addEventListener("click", showAllPastorClasses));
+      el.querySelectorAll("[data-pclass-toggle]").forEach(btn => btn.addEventListener("click", () => togglePastorClass(btn.dataset.pclassToggle)));
+    });
+  }
+
+  function buildClassSummaries() {
+    const today = seoulTodayISO();
+    const map = {};
+    function ensure(k) {
+      if (!map[k]) map[k] = { key: k, label: classLabelOf(k), attTotal: 0, attPresent: 0, attLate: 0, medTotal: 0, medDone: 0 };
+      return map[k];
+    }
+    const profiles = cloud.profiles || [];
+    const medToday = {};
+    (cloud.meditations || []).forEach(m => {
+      if (m && m.ownerId && m.date === today && String(m.text || "").trim()) medToday[m.ownerId] = true;
+    });
+    profiles.forEach(p => {
+      if (!p || p.role !== "student") return;
+      const c = ensure(classKeyOf(p.gradeGroup));
+      c.medTotal++;
+      if (medToday[p.id]) c.medDone++;
+    });
+    getMembers().forEach(m => {
+      const c = ensure(classKeyOf(m.group));
+      c.attTotal++;
+      const st = getAtt(currentSunday, m.id);
+      if (st === "present") c.attPresent++;
+      else if (st === "late") c.attLate++;
+    });
+    return Object.keys(map).map(k => map[k]);
+  }
+
+  function renderClassSummaries(containerId, order) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!isTeacherRole()) { el.style.display = "none"; el.innerHTML = ""; return; }
+    let list = buildClassSummaries();
+    if (isPastorRole()) list = list.filter(c => pastorHiddenClasses.indexOf(c.key) < 0);
+    else list = list.filter(c => c.key === classKeyOf(cloud.gradeGroup));
+    if (!list.length) { el.style.display = "none"; el.innerHTML = ""; return; }
+    el.style.display = "flex";
+    el.innerHTML = list.map(c => {
+      const attTxt = `출석 <strong>${c.attPresent + c.attLate}/${c.attTotal}</strong>`;
+      const medTxt = `오늘 묵상 <strong>${c.medDone}/${c.medTotal}</strong>`;
+      const line1 = order === "medfirst" ? medTxt : attTxt;
+      const line2 = order === "medfirst" ? attTxt : medTxt;
+      return `<div class="cls-card"><div class="cls-card-name">${escapeHtml(c.label)}</div><div class="cls-card-line">${line1}</div><div class="cls-card-line">${line2}</div></div>`;
+    }).join("");
+  }
+
+  const PRAYER_STOPWORDS = new Set([
+    "기도", "기도제목", "제목", "있습니다", "없습니다", "있어요", "없어요", "있게", "있도록", "없도록",
+    "있다", "없다", "위해", "위한", "위해서", "주님", "하나님", "아버지", "예수님", "예수", "성령님", "성령",
+    "것", "거", "수", "잘", "좀", "등", "때", "더", "및", "그", "저", "도", "와", "과", "의", "로",
+    "우리", "저희", "나", "내", "제", "나의", "우리의", "이번", "오늘", "내일", "정말", "너무", "많이",
+    "항상", "함께", "그냥", "매일", "지금", "앞으로", "통해", "통해서", "대해", "대한", "때문", "때문에",
+    "그리고", "하지만", "그래서", "또한", "주세요", "해요", "합니다", "입니다", "이에요", "예요", "해서",
+    "하며", "하는", "하지", "않은", "않는", "되도록", "되게", "같아요", "같습니다", "있는", "없는", "있을",
+    "없을", "할", "한", "될", "된", "중", "뿐", "바", "줄", "데", "지", "게", "걸", "건", "나요", "네요",
+    "어요", "아요", "에요", "이나", "라도", "마다", "보다", "처럼", "같이", "만큼", "정도", "전", "후",
+    "동안", "곳", "분", "명", "사람", "친구들", "우리들", "모두", "다", "또", "참", "꼭", "늘", "서로",
+    "그런", "이런", "저런", "어떤", "무엇", "누구", "어디", "언제", "왜", "주시고", "주시길", "주시는",
+    "주시옥", "주옵소서", "옵소서", "바랍니다", "원합니다", "소원합니다", "믿습니다", "있기를", "되기를",
+    "할수있도록", "할수있게", "있게해주세요", "하게해주세요", "잘되도록", "잘할", "수있도록", "감사합니다",
+    "감사해요", "사랑해요", "주셨으면", "주시기를", "해주세요", "해주시길"
+  ]);
+  const PRAYER_SUFFIXES = [
+    "해주세요", "해주시길", "주시옵소서", "주시옥", "주시고", "주시길", "하시옵소서", "하시길", "하시고",
+    "하면서도", "하면서", "으면서", "하도록", "되도록", "있도록", "없도록", "하니까", "으니까", "이지만",
+    "하지만", "합니다", "됩니다", "입니다", "이에요", "해요", "한다", "했다", "하며", "하고", "하면",
+    "해서", "하여", "하지", "하는", "하게", "하길", "는데", "인데", "한데", "까지", "부터", "에서",
+    "에게", "한테", "께서", "으로", "라고", "보다", "마다", "처럼", "같이", "만큼", "정도", "이나",
+    "라도", "이랑", "은", "는", "이", "가", "을", "를", "에", "의", "로", "와", "과", "도", "만", "께", "요"
+  ].sort((a, b) => b.length - a.length);
+
+  function cleanPrayerToken(raw) {
+    let t = String(raw || "").toLowerCase().replace(/[^가-힣a-zA-Z0-9]/g, "");
+    if (t.length < 2) return "";
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < PRAYER_SUFFIXES.length; i++) {
+        const suf = PRAYER_SUFFIXES[i];
+        if (t.length - suf.length >= 2 && t.slice(-suf.length) === suf) {
+          t = t.slice(0, -suf.length);
+          break;
+        }
+      }
+    }
+    if (t.length < 2) return "";
+    if (/^[0-9]+$/.test(t)) return "";
+    if (PRAYER_STOPWORDS.has(t)) return "";
+    return t;
+  }
+
+  function extractPrayerKeywords(prayers) {
+    const counts = {};
+    (prayers || []).forEach(p => {
+      const txt = String((p && p.text) || "");
+      if (!txt.trim()) return;
+      txt.split(/[^가-힣a-zA-Z0-9]+/).forEach(tok => {
+        const w = cleanPrayerToken(tok);
+        if (!w) return;
+        counts[w] = (counts[w] || 0) + 1;
+      });
+    });
+    return Object.keys(counts)
+      .map(w => ({ word: w, count: counts[w] }))
+      .sort((a, b) => (b.count - a.count) || (b.word.length - a.word.length) || a.word.localeCompare(b.word, "ko"))
+      .slice(0, 12);
+  }
+
+  function isPrayerFlagColumnError(err) {
+    if (!err) return false;
+    const code = String(err.code || "");
+    const msg = String(err.message || err.details || "");
+    return code === "42703" || code === "PGRST204" || /is_intercession|is_anonymous|column .* does not exist/i.test(msg);
+  }
+
+  function mapIntercessionRow(r) {
+    return {
+      id: r.id,
+      title: r.title || "",
+      status: String(r.status || "Wait").toLowerCase(),
+      answerNote: r.answer_note || "",
+      isAnonymous: r.is_anonymous === true,
+      isMine: r.is_mine === true,
+      authorName: r.author_name || "익명",
+      gradeGroup: String(r.grade_group || "").trim(),
+      createdAt: Date.parse(r.created_at) || 0,
+      date: String(r.created_at || "").slice(0, 10)
+    };
+  }
+
   function hasSampleData() {
     return getMembers().some(m => m.sample) || getPrayers().some(p => p.sample);
   }
@@ -4943,6 +5703,16 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
   let modalPrayerStatus = "wait";
   let confirmCallback = null;
+
+  // ---- 3단계 역할: 목사님 전용 반별 숨김 / 키워드 필터 상태 ----
+  let pastorKeywordChip = "";
+  let pastorKeywordSearch = "";
+  let pastorHiddenClasses = [];
+  try {
+    const rawHidden = localStorage.getItem("pastor:hiddenClasses");
+    const arrHidden = rawHidden ? JSON.parse(rawHidden) : [];
+    if (Array.isArray(arrHidden)) pastorHiddenClasses = arrHidden.map(x => String(x));
+  } catch (e) { pastorHiddenClasses = []; }
 
   // ---- Bible lazy loader ----
   const bibleCache = {};
@@ -5134,14 +5904,19 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   }
 
   function renderAttendance() {
+    renderPastorBars();
     populateSundaySelect();
     if (typeof updateAttTeacherSummary === "function") updateAttTeacherSummary();
     const thisSun = recentSundayISO();
     document.getElementById("goThisSundayBtn").style.display = currentSunday === thisSun ? "none" : "inline-block";
     document.getElementById("sampleBanner").style.display = hasSampleData() ? "flex" : "none";
 
-    const members = getMembers();
-    document.getElementById("memberCountTitle").textContent = `주일 출석 체크 (${members.length}명)`;
+    const allMembers = getMembers();
+    const members = getVisibleMembers();
+    document.getElementById("memberCountTitle").textContent = isPastorRole() && members.length !== allMembers.length
+      ? `주일 출석 체크 (${members.length}명 · 숨김 ${allMembers.length - members.length}명)`
+      : `주일 출석 체크 (${members.length}명)`;
+    renderClassSummaries("attClassSummary", "attfirst");
 
     let present = 0, late = 0, absent = 0, unmarked = 0;
     members.forEach(m => {
@@ -5166,6 +5941,13 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
     const listEl = document.getElementById("memberList");
     if (members.length === 0) {
+      if (isPastorRole() && allMembers.length > 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <p>숨긴 반에만 학생이 있어요.<br>위의 반별 칩에서 숨긴 반을 다시 보여 주세요.</p>
+          </div>`;
+        return;
+      }
       listEl.innerHTML = `
         <div class="empty-state">
           <p>아직 등록된 학생이 없어요.<br>이름을 추가하고 주일 출석 체크를 시작해 보세요!</p>
@@ -5214,12 +5996,130 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   }
 
   // ---- Render: Prayers (with Student Filter) ----
+  function renderPrayerKeywordCard(allVisible, filteredCount, effectiveKw) {
+    const card = document.getElementById("prayerKeywordCard");
+    if (!card) return;
+    const isPastor = isPastorRole();
+    card.style.display = isPastor ? "block" : "none";
+    if (!isPastor) return;
+    const kws = extractPrayerKeywords(allVisible);
+    const chipsEl = document.getElementById("kwChips");
+    const sumEl = document.getElementById("kwSummary");
+    const lineEl = document.getElementById("kwActiveLine");
+    if (sumEl) sumEl.textContent = `기도제목 ${allVisible.length}개에서 자주 나온 단어`;
+    if (chipsEl) {
+      if (!kws.length) {
+        chipsEl.innerHTML = `<span class="kw-empty">아직 분석할 기도제목이 없어요.</span>`;
+      } else {
+        chipsEl.innerHTML = kws.map(k => `<button type="button" class="kw-chip ${pastorKeywordChip === k.word ? "active" : ""}" data-kw="${escapeHtml(k.word)}">${escapeHtml(k.word)} <span class="kw-count">${k.count}</span></button>`).join("");
+        chipsEl.querySelectorAll("[data-kw]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const w = btn.dataset.kw;
+            pastorKeywordChip = (pastorKeywordChip === w) ? "" : w;
+            renderPrayers();
+          });
+        });
+      }
+    }
+    if (lineEl) {
+      if (effectiveKw) {
+        lineEl.style.display = "flex";
+        lineEl.innerHTML = `<span>🔎 "${escapeHtml(effectiveKw)}" 포함 기도 ${filteredCount}개</span><button type="button" id="kwActiveClear">선택 해제</button>`;
+        const clr = document.getElementById("kwActiveClear");
+        if (clr) clr.addEventListener("click", clearPastorKeyword);
+      } else {
+        lineEl.style.display = "none";
+        lineEl.innerHTML = "";
+      }
+    }
+  }
+
+  function clearPastorKeyword() {
+    pastorKeywordChip = "";
+    pastorKeywordSearch = "";
+    const inp = document.getElementById("pastorKeywordInput");
+    if (inp) inp.value = "";
+    if (currentTab === "prayer") renderPrayers();
+  }
+
+  function renderPrayerIntercession() {
+    const listEl = document.getElementById("intercessionList");
+    const hintEl = document.getElementById("intercessionHint");
+    if (!listEl) return;
+    let items = [];
+    let hint = "";
+    if (isCloud()) {
+      if (cloud.intercessionMissing) {
+        hint = "중보기도 나눔 SQL을 실행하면 다른 학생·선생님의 중보기도가 여기에 표시돼요.";
+      } else if (cloud.prayerFlagsMissing) {
+        hint = "중보기도·익명 설정 SQL을 실행하면 중보기도 신청이 여기에 표시돼요.";
+      }
+      items = (cloud.intercession || []).slice();
+    } else {
+      items = getPrayers().filter(p => p && p.isIntercession).map(p => ({
+        id: p.id,
+        title: p.text,
+        status: p.status,
+        answerNote: p.note || "",
+        isAnonymous: p.isAnonymous === true,
+        isMine: true,
+        authorName: p.isAnonymous ? "익명" : (p.authorName || "나"),
+        gradeGroup: "",
+        createdAt: p.createdAt || 0,
+        date: p.date || ""
+      }));
+    }
+    if (isPastorRole()) items = items.filter(it => isClassVisible(it.gradeGroup));
+    if (hintEl) {
+      if (hint) { hintEl.style.display = "block"; hintEl.textContent = hint; }
+      else { hintEl.style.display = "none"; hintEl.textContent = ""; }
+    }
+    if (!items.length) {
+      if (hint) { listEl.innerHTML = ""; return; }
+      listEl.innerHTML = `<div class="ic-empty">${isPastorRole()
+        ? "아직 중보기도 신청이 없어요.<br>기도제목을 추가할 때 🙏 중보기도 신청을 체크해 보세요."
+        : "아직 중보기도로 올라온 기도제목이 없어요.<br>기도제목을 추가할 때 🙏 중보기도 신청을 체크하면 여기에 함께 나눠져요."}</div>`;
+      return;
+    }
+    const pastor = isPastorRole();
+    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    listEl.innerHTML = items.map(it => {
+      const st = it.status === "yes" ? "yes" : it.status === "no" ? "no" : "wait";
+      const stLabel = st === "yes" ? "Yes · 응답됨" : st === "no" ? "No · 다른 길로" : "Wait · 응답 대기";
+      let whoHtml = "";
+      if (it.isAnonymous) {
+        if (pastor) {
+          whoHtml = `<span class="ic-author">${escapeHtml(it.authorName || "이름없음")}</span><span class="ic-anon-pastor">🔒 익명 신청 · 목사님만 표시</span>`;
+        } else {
+          whoHtml = `<span class="ic-author anon">익명</span>`;
+        }
+      } else {
+        whoHtml = `<span class="ic-author">${escapeHtml(it.authorName || "친구")}</span>`;
+      }
+      const gradeHtml = (!it.isAnonymous || pastor) && it.gradeGroup ? `<span class="ic-grade">${escapeHtml(it.gradeGroup)}</span>` : "";
+      const mineHtml = it.isMine ? `<span class="ic-mine">내 기도</span>` : "";
+      const noteHtml = it.answerNote ? `<div class="ic-note">메모 · ${escapeHtml(it.answerNote)}</div>` : "";
+      return `<article class="ic-item">
+        <div class="ic-top">
+          <span class="ic-who">${whoHtml}${gradeHtml}${mineHtml}</span>
+          <span class="ic-status ${st}">${stLabel}</span>
+        </div>
+        <p class="ic-text">${escapeHtml(it.title)}</p>
+        ${noteHtml}
+        <div class="ic-date">${escapeHtml(it.date || "")}</div>
+      </article>`;
+    }).join("");
+  }
+
   function renderPrayers() {
-    const all = getPrayers();
-    const members = getMembers();
-    const memberNames = new Set(members.map(m => m.name));
+    renderPastorBars();
+    const rawAll = getPrayers();
+    const isPastor = isPastorRole();
+    const all = isPastor ? rawAll.filter(p => isClassVisible(prayerClassOf(p))) : rawAll;
+    const members = isPastor ? getMembers().filter(m => isClassVisible(m.group)) : getMembers();
 
     // Build student filter list: all, each member, plus any extra author names from prayers
+    const memberNames = new Set(members.map(m => m.name));
     const extraAuthors = [];
     all.forEach(p => {
       const a = (p.authorName || "익명").trim();
@@ -5264,13 +6164,23 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       c.classList.toggle("active", c.dataset.filter === prayerStatusFilter);
     });
 
-    const filtered = prayerStatusFilter === "all"
+    let filtered = prayerStatusFilter === "all"
       ? byStudent
       : byStudent.filter(p => p.status === prayerStatusFilter);
 
+    const effectiveKw = isPastor ? String(pastorKeywordChip || pastorKeywordSearch || "").trim() : "";
+    if (isPastor && effectiveKw) {
+      const kwLower = effectiveKw.toLowerCase();
+      filtered = filtered.filter(p => String(p.text || "").toLowerCase().indexOf(kwLower) >= 0);
+    }
+    renderPrayerKeywordCard(all, filtered.length, effectiveKw);
+    renderPrayerIntercession();
+
     const listEl = document.getElementById("prayerList");
     if (filtered.length === 0) {
-      const targetTxt = prayerStudentFilter === "__all__" ? "조건에 맞는 기도제목이 없어요." : `${prayerStudentFilter}님의 기도제목이 아직 없어요.`;
+      const targetTxt = effectiveKw
+        ? `"${effectiveKw}" 키워드가 포함된 기도제목이 없어요.`
+        : (prayerStudentFilter === "__all__" ? "조건에 맞는 기도제목이 없어요." : `${prayerStudentFilter}님의 기도제목이 아직 없어요.`);
       listEl.innerHTML = `
         <div class="empty-state">
           <p>${escapeHtml(targetTxt)}</p>
@@ -5284,11 +6194,16 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     listEl.innerHTML = filtered.map(p => {
       const noteHtml = p.note ? `<div class="prayer-note"><strong>메모</strong> · ${escapeHtml(p.note)}</div>` : "";
       const author = p.authorName || "익명";
+      const badges = [];
+      if (p.isIntercession) badges.push(`<span class="prayer-badge inter">🙏 중보</span>`);
+      if (p.isAnonymous) badges.push(`<span class="prayer-badge anon">🔒 익명</span>`);
+      const badgeHtml = badges.length ? `<span class="prayer-badges">${badges.join("")}</span>` : "";
       return `
         <article class="prayer-card">
           <div class="prayer-top">
             <div class="prayer-meta">
               <button type="button" class="prayer-author-btn" data-filter-author="${escapeHtml(author)}">${escapeHtml(author)}</button>
+              ${badgeHtml}
               <span class="prayer-date">${escapeHtml(p.date || "")}</span>
             </div>
             <button type="button" class="icon-btn edit-prayer-btn" data-id="${escapeHtml(p.id)}" aria-label="기도제목 수정">
@@ -5337,6 +6252,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         const labelMap = { wait: "Wait (응답 대기)", yes: "Yes (응답됨)", no: "No (다른 길로 인도)" };
         showToast(`${labelMap[obj.status]}로 변경했어요`);
         renderPrayers();
+        if (isCloud()) {
+          loadIntercessionPrayers().then(renderPrayerIntercession).catch(() => {});
+        }
       });
     });
 
@@ -5958,6 +6876,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   }
 
   function renderMeditation() {
+    renderPastorBars();
     renderResolutions();
     const t = todayISO();
     document.getElementById("medDateLabel").textContent = formatKoDate(currentMedDate);
@@ -5984,7 +6903,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const filterWrap = document.getElementById("medAuthorFilterWrap");
     const filterRow = document.getElementById("medAuthorFilterRow");
     if (filterWrap && filterRow) {
-      if (cloudOn && cloud.role === "teacher") {
+      if (cloudOn && isTeacherRole()) {
         filterWrap.style.display = "block";
         const authorMap = {};
         cloud.meditations.forEach(m => {
@@ -6027,8 +6946,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     let entries = [];
     if (cloudOn) {
       let list = cloud.meditations.slice();
-      if (cloud.role === "teacher" && medAuthorFilter !== "__all__") {
+      if (isTeacherRole() && medAuthorFilter !== "__all__") {
         list = list.filter(m => m.ownerId === medAuthorFilter);
+      }
+      if (isPastorRole()) {
+        list = list.filter(m => isClassVisible(classOfProfileId(m.ownerId)));
       }
       entries = list
         .filter(m => (m.text || "").trim())
@@ -6062,7 +6984,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       return;
     }
 
-    const showAuthor = cloudOn && cloud.role === "teacher";
+    const showAuthor = cloudOn && isTeacherRole();
     hList.innerHTML = entries.map(e => `
       <div class="med-swipe-wrap" data-wrap-date="${escapeHtml(e.date)}" data-wrap-id="${escapeHtml(e.id || "")}">
         <button type="button" class="med-swipe-del-bg" data-del-date="${escapeHtml(e.date)}" data-del-id="${escapeHtml(e.id || "")}">삭제</button>
@@ -6083,7 +7005,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       if (isCloud()) {
         const target = id ? cloud.meditations.find(m => m.id === id) : null;
         if (!target) return;
-        if (cloud.role === "student" && target.ownerId !== cloud.user.id) {
+        if (!isPastorRole() && target.ownerId !== cloud.user.id) {
           showToast("본인 묵상만 삭제할 수 있어요");
           return;
         }
@@ -6174,7 +7096,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("memberModalTitle").textContent = "학생 추가";
     document.getElementById("editMemberId").value = "";
     document.getElementById("memberNameInput").value = "";
-    document.getElementById("memberGroupInput").value = "";
+    document.getElementById("memberGroupInput").value = (isCloud() && cloud.role === "teacher" && cloud.gradeGroup) ? cloud.gradeGroup : "";
     document.getElementById("memberPhoneInput").value = "";
     document.getElementById("memberBirthdayInput").value = "";
     document.getElementById("memberContactTimeInput").value = "";
@@ -6255,6 +7177,29 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     });
   }
 
+  function syncPrayerFlagUI() {
+    const inter = document.getElementById("prayerIntercessionChk");
+    const anon = document.getElementById("prayerAnonChk");
+    const row = document.getElementById("prayerAnonRow");
+    if (!inter || !anon || !row) return;
+    if (!inter.checked) anon.checked = false;
+    const locked = !inter.checked || inter.disabled;
+    anon.disabled = locked;
+    row.classList.toggle("disabled", locked);
+    const hint = document.getElementById("prayerFlagsHint");
+    if (hint) hint.style.display = (isCloud() && cloud.prayerFlagsMissing) ? "block" : "none";
+  }
+
+  function setPrayerFlagInputs(isInter, isAnon, canEdit) {
+    const field = document.getElementById("prayerShareField");
+    const inter = document.getElementById("prayerIntercessionChk");
+    const anon = document.getElementById("prayerAnonChk");
+    if (field) field.style.display = canEdit ? "block" : "none";
+    if (inter) { inter.disabled = !canEdit; inter.checked = Boolean(isInter); }
+    if (anon) { anon.disabled = !canEdit; anon.checked = Boolean(isAnon); }
+    syncPrayerFlagUI();
+  }
+
   function openAddPrayer() {
     document.getElementById("prayerModalTitle").textContent = "기도제목 추가";
     document.getElementById("editPrayerId").value = "";
@@ -6262,6 +7207,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("prayerTextInput").value = "";
     document.getElementById("prayerNoteInput").value = "";
     setModalStatus("wait");
+    setPrayerFlagInputs(false, false, true);
     document.getElementById("deletePrayerBtn").style.display = "none";
     openModal("prayerModal");
     setTimeout(() => document.getElementById("prayerTextInput").focus(), 60);
@@ -6277,6 +7223,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("prayerTextInput").value = p.text || "";
     document.getElementById("prayerNoteInput").value = p.note || "";
     setModalStatus(p.status || "wait");
+    const canEditFlags = !isCloud() || isPastorRole() || !p.ownerId || p.ownerId === cloud.user.id;
+    setPrayerFlagInputs(p.isIntercession === true, p.isAnonymous === true, canEditFlags);
     document.getElementById("deletePrayerBtn").style.display = "inline-block";
     openModal("prayerModal");
   }
@@ -6352,17 +7300,17 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   document.getElementById("prevYearBtn").addEventListener("click", () => {
     heatmapYear--;
     sessionStorage.setItem("ui:hyear", String(heatmapYear));
-    renderHeatmap(getMembers());
+    renderHeatmap(getVisibleMembers());
   });
   document.getElementById("nextYearBtn").addEventListener("click", () => {
     heatmapYear++;
     sessionStorage.setItem("ui:hyear", String(heatmapYear));
-    renderHeatmap(getMembers());
+    renderHeatmap(getVisibleMembers());
   });
 
   // Mark all present
   document.getElementById("markAllPresentBtn").addEventListener("click", () => {
-    const members = getMembers();
+    const members = getVisibleMembers();
     if (!members.length) return;
     members.forEach(m => setAtt(currentSunday, m.id, "present"));
     renderAttendance();
@@ -6406,7 +7354,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       if (!isTeacherRole()) { showToast("선생님만 학생 정보를 저장할 수 있어요"); return; }
       const payload = {
         name,
-        grade_group: group,
+        grade_group: (cloud.role === "teacher" && !group) ? (cloud.gradeGroup || "") : group,
         phone,
         birthday: birthday || null,
         contact_hours: contactTime,
@@ -6498,6 +7446,10 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   document.querySelectorAll("#modalStatusGroup .status-btn").forEach(btn => {
     btn.addEventListener("click", () => setModalStatus(btn.dataset.status));
   });
+  (function wirePrayerFlagChecks() {
+    const inter = document.getElementById("prayerIntercessionChk");
+    if (inter) inter.addEventListener("change", syncPrayerFlagUI);
+  })();
 
   document.getElementById("prayerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -6509,6 +7461,12 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const text = document.getElementById("prayerTextInput").value.trim();
     const note = document.getElementById("prayerNoteInput").value.trim();
     if (!text) return;
+    const interEl = document.getElementById("prayerIntercessionChk");
+    const anonEl = document.getElementById("prayerAnonChk");
+    const wantInter = Boolean(interEl && interEl.checked);
+    const wantAnon = wantInter && Boolean(anonEl && anonEl.checked);
+    let flagsSaveNote = "";
+    let addedInter = false;
 
     if (isCloud()) {
       try {
@@ -6519,42 +7477,76 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
             showToast("본인 기도제목만 수정할 수 있어요");
             return;
           }
-          const res = await cloud.sb.from("prayers")
-            .update({ title: text, status: cloudStatus(modalPrayerStatus), answer_note: note, updated_at: new Date().toISOString() })
-            .eq("id", editId);
+          const canEditFlags = isPastorRole() || !cur || !cur.ownerId || cur.ownerId === cloud.user.id;
+          const finalInter = canEditFlags ? wantInter : Boolean(cur && cur.isIntercession);
+          const finalAnon = canEditFlags ? wantAnon : Boolean(cur && cur.isAnonymous);
+          const patch = { title: text, status: cloudStatus(modalPrayerStatus), answer_note: note, updated_at: new Date().toISOString() };
+          const sendFlags = canEditFlags && !cloud.prayerFlagsMissing;
+          if (sendFlags) { patch.is_intercession = finalInter; patch.is_anonymous = finalAnon; }
+          let res = await cloud.sb.from("prayers").update(patch).eq("id", editId);
+          if (res && res.error && sendFlags && isPrayerFlagColumnError(res.error)) {
+            cloud.prayerFlagsMissing = true;
+            delete patch.is_intercession;
+            delete patch.is_anonymous;
+            res = await cloud.sb.from("prayers").update(patch).eq("id", editId);
+          }
           if (res.error) { handleCloudError(res.error, "기도 수정"); return; }
           const obj = Object.assign({}, cur || {}, {
             id: editId,
             text,
             status: modalPrayerStatus,
             note,
+            isIntercession: finalInter,
+            isAnonymous: finalAnon,
             updatedAt: Date.now()
           });
           if (!obj.authorName) obj.authorName = cloud.displayName || "익명";
           if (!obj.date) obj.date = todayISO();
           localStorage.setItem(PREFIX_PRAY + editId, JSON.stringify(obj));
+          if (canEditFlags && (finalInter || finalAnon) && cloud.prayerFlagsMissing) {
+            flagsSaveNote = " (중보기도 설정은 SQL 실행 후 켜져요)";
+          }
+          addedInter = finalInter;
         } else {
-          const res = await cloud.sb.from("prayers")
-            .insert({ owner_id: cloud.user.id, title: text, status: cloudStatus(modalPrayerStatus), answer_note: note })
-            .select()
-            .maybeSingle();
+          const baseRow = { owner_id: cloud.user.id, title: text, status: cloudStatus(modalPrayerStatus), answer_note: note };
+          let res;
+          const sendFlags = !cloud.prayerFlagsMissing;
+          if (sendFlags) {
+            const rowWithFlags = Object.assign({}, baseRow, { is_intercession: wantInter, is_anonymous: wantAnon });
+            res = await cloud.sb.from("prayers").insert(rowWithFlags).select().maybeSingle();
+            if (res && res.error && isPrayerFlagColumnError(res.error)) {
+              cloud.prayerFlagsMissing = true;
+              res = await cloud.sb.from("prayers").insert(baseRow).select().maybeSingle();
+            }
+          } else {
+            res = await cloud.sb.from("prayers").insert(baseRow).select().maybeSingle();
+          }
           if (res.error) { handleCloudError(res.error, "기도 추가"); return; }
           const row = res.data || {};
+          const savedInter = cloud.prayerFlagsMissing ? false : (row.is_intercession === true ? true : wantInter);
+          const savedAnon = cloud.prayerFlagsMissing ? false : (row.is_anonymous === true ? true : wantAnon);
           const obj = mapPrayerRow({
             id: row.id || uid("p"),
             owner_id: row.owner_id || cloud.user.id,
             title: row.title || text,
             status: row.status || cloudStatus(modalPrayerStatus),
             answer_note: row.answer_note != null ? row.answer_note : note,
+            is_intercession: savedInter,
+            is_anonymous: savedAnon,
             created_at: row.created_at || new Date().toISOString(),
             updated_at: row.updated_at || new Date().toISOString()
           }, { [cloud.user.id]: cloud.displayName }, cloud.user.id);
           localStorage.setItem(PREFIX_PRAY + obj.id, JSON.stringify(obj));
+          if (wantInter && cloud.prayerFlagsMissing) {
+            flagsSaveNote = " (중보기도 설정은 SQL 실행 후 켜져요)";
+          }
+          addedInter = savedInter;
         }
       } catch (err) { handleCloudError(err, "기도 저장"); return; }
       closeModal("prayerModal");
       renderPrayers();
-      showToast(editId ? "기도제목을 수정했어요" : "기도제목을 추가했어요");
+      loadIntercessionPrayers().then(renderPrayerIntercession).catch(() => {});
+      showToast((editId ? "기도제목을 수정했어요" : (addedInter ? "🙏 중보기도로 추가했어요" : "기도제목을 추가했어요")) + flagsSaveNote, 2600);
       return;
     }
 
@@ -6565,6 +7557,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       obj.text = text;
       obj.status = modalPrayerStatus;
       obj.note = note;
+      obj.isIntercession = wantInter;
+      obj.isAnonymous = wantAnon;
       obj.sample = false;
       obj.updatedAt = Date.now();
       localStorage.setItem(PREFIX_PRAY + editId, JSON.stringify(obj));
@@ -6572,9 +7566,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     } else {
       const id = uid("p");
       localStorage.setItem(PREFIX_PRAY + id, JSON.stringify({
-        id, authorName, text, status: modalPrayerStatus, note, date: todayISO(), createdAt: Date.now()
+        id, authorName, text, status: modalPrayerStatus, note,
+        isIntercession: wantInter, isAnonymous: wantAnon,
+        date: todayISO(), createdAt: Date.now()
       }));
-      showToast("기도제목을 추가했어요");
+      showToast(wantInter ? "🙏 중보기도로 추가했어요" : "기도제목을 추가했어요");
     }
     closeModal("prayerModal");
     renderPrayers();
@@ -6592,6 +7588,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       }
       localStorage.removeItem(PREFIX_PRAY + id);
       renderPrayers();
+      if (isCloud()) loadIntercessionPrayers().then(renderPrayerIntercession).catch(() => {});
       showToast("기도제목을 삭제했어요");
     });
   });
@@ -7224,6 +8221,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       document.getElementById(`cfgTitle${cap}`).value = t.title;
       document.getElementById(`cfgSub${cap}`).value = t.sub;
     });
+    if (isCloud() && cloud.role === "teacher" && !cloud.gradeGroup) resetGradeFields("tchr");
     updateAccountBlock();
     openModal("settingsModal");
   }
@@ -7410,7 +8408,13 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   function buildTeacherBoardData() {
     const today = seoulTodayISO();
     const weekStart = shiftDate(today, -6);
-    const students = (cloud.profiles || []).filter(p => p && p.id && p.role === "student");
+    let students = (cloud.profiles || []).filter(p => p && p.id && p.role === "student");
+    if (isPastorRole()) {
+      students = students.filter(s => isClassVisible(s.gradeGroup));
+    } else if (isCloud() && cloud.role === "teacher") {
+      const myCls = String(cloud.gradeGroup || "").trim();
+      students = myCls ? students.filter(s => String(s.gradeGroup || "").trim() === myCls) : [];
+    }
     const meds = cloud.meditations || [];
     const reads = cloud.readingAll || [];
     const rows = students.map(s => {
@@ -7461,8 +8465,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   function renderTeacherMedBoard() {
     const board = document.getElementById("teacherMedBoard");
     if (!board) return;
-    const show = isCloud() && cloud.role === "teacher";
+    const show = isCloud() && isTeacherRole();
     board.style.display = show ? "block" : "none";
+    renderClassSummaries("medClassSummary", "medfirst");
     if (!show) return;
     if (teacherBoardSort !== "todo" && teacherBoardSort !== "name" && teacherBoardSort !== "reading") teacherBoardSort = "todo";
     const data = buildTeacherBoardData();
@@ -7478,7 +8483,13 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const listEl = document.getElementById("tmbList");
     if (!listEl) return;
     if (data.total === 0) {
-      listEl.innerHTML = `<div class="tmb-empty">아직 가입한 학생 계정이 없어요.<br>학생이 앱에서 계정을 만들면 여기에 묵상과 통독 현황이 나타나요.</div>`;
+      if (isPastorRole() && (cloud.profiles || []).some(p => p && p.role === "student")) {
+        listEl.innerHTML = `<div class="tmb-empty">숨긴 반에만 학생이 있어요.<br>위의 반별 칩에서 숨긴 반을 다시 보여 주세요.</div>`;
+      } else if (isCloud() && cloud.role === "teacher" && !cloud.gradeGroup) {
+        listEl.innerHTML = `<div class="tmb-empty">담당 반이 아직 정해지지 않았어요.<br>⚙️ 설정에서 담당 반을 선택하면 학생들의 묵상과 통독 현황이 나타나요.</div>`;
+      } else {
+        listEl.innerHTML = `<div class="tmb-empty">아직 가입한 학생 계정이 없어요.<br>학생이 앱에서 계정을 만들면 여기에 묵상과 통독 현황이 나타나요.</div>`;
+      }
       return;
     }
     const sorted = data.rows.slice().sort((a, b) => {
@@ -7597,7 +8608,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   function updateAttTeacherSummary() {
     const box = document.getElementById("attTeacherMedSummary");
     if (!box) return;
-    const show = isCloud() && cloud.role === "teacher";
+    const show = isCloud() && isTeacherRole();
     box.style.display = show ? "block" : "none";
     if (!show) return;
     const data = buildTeacherBoardData();
@@ -8223,7 +9234,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     // 선생님 전용: 학생들이 '공개'로 설정한 결단만
     const teacherCard = document.getElementById("resTeacherCard");
     if (!teacherCard) return;
-    const isTeacherView = isCloud() && cloud.role === "teacher" && !cloud.resMissing;
+    const isTeacherView = isCloud() && isTeacherRole() && !cloud.resMissing;
     teacherCard.style.display = isTeacherView ? "block" : "none";
     if (!isTeacherView) return;
 
@@ -8366,6 +9377,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     readingAll: [],
     classStats: null,
     classStatsMissing: false,
+    intercession: [],
+    intercessionMissing: false,
+    prayerFlagsMissing: false,
     resolutions: [],
     resMissing: false,
     channel: null,
@@ -8384,8 +9398,12 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   let authMode = "login";
 
   function isCloud() { return Boolean(cloud.active && cloud.user); }
-  function isTeacherRole() { return isCloud() && cloud.role === "teacher"; }
+  function isPastorRole() { return isCloud() && cloud.role === "pastor"; }
+  function isTeacherRole() { return isCloud() && (cloud.role === "teacher" || cloud.role === "pastor"); }
   function isCloudStudent() { return isCloud() && cloud.role === "student"; }
+  function roleEmojiLabel(role) {
+    return role === "pastor" ? "✝️ 목사님" : role === "teacher" ? "👑 선생님" : "🌱 학생";
+  }
   function shortName(n) { const s = String(n || ""); return s.length > 7 ? s.slice(0, 6) + "…" : s; }
 
   function isMissingTableError(err) {
@@ -8477,10 +9495,51 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       text: p.title || "",
       status: String(p.status || "Wait").toLowerCase(),
       note: p.answer_note || "",
+      isIntercession: p.is_intercession === true,
+      isAnonymous: p.is_anonymous === true,
       date: String(p.created_at || "").slice(0, 10),
       createdAt: Date.parse(p.created_at) || 0,
       updatedAt: Date.parse(p.updated_at) || 0
     };
+  }
+
+  // prayers: 새 컬럼(is_intercession / is_anonymous)이 아직 없어도(42703/PGRST204) 기존 목록을 정상 반환
+  async function fetchPrayersWithFlags() {
+    const baseCols = "id,owner_id,title,status,answer_note,created_at,updated_at";
+    const flagCols = baseCols + ",is_intercession,is_anonymous";
+    if (!cloud.prayerFlagsMissing) {
+      const r = await cloud.sb.from("prayers").select(flagCols).order("created_at", { ascending: false });
+      if (r && r.error && isPrayerFlagColumnError(r.error)) {
+        cloud.prayerFlagsMissing = true;
+      } else {
+        return r;
+      }
+    }
+    return await cloud.sb.from("prayers").select(baseCols).order("created_at", { ascending: false });
+  }
+
+  // 중보기도 나눔 RPC (아직 함수가 없어도 42883/PGRST202 시 조용히 안내만)
+  async function loadIntercessionPrayers() {
+    if (!isCloud() || !cloud.sb || typeof cloud.sb.rpc !== "function") return;
+    try {
+      const res = await cloud.sb.rpc("get_intercession_prayers");
+      if (res && res.error) {
+        const code = String(res.error.code || "");
+        const msg = String(res.error.message || res.error.details || "");
+        const missing = code === "42883" || code === "PGRST202" || /Could not find the function|does not exist|schema cache/i.test(msg);
+        if (missing) {
+          cloud.intercessionMissing = true;
+          cloud.intercession = [];
+        } else {
+          console.warn("[cloud] intercession rpc error", res.error);
+        }
+        return;
+      }
+      cloud.intercessionMissing = false;
+      cloud.intercession = ((res && Array.isArray(res.data)) ? res.data : []).map(mapIntercessionRow);
+    } catch (e) {
+      console.warn("[cloud] intercession rpc", e);
+    }
   }
   function mapEventRow(ev) {
     const multi = Boolean(ev.end_date && ev.start_date && ev.end_date > ev.start_date);
@@ -8650,6 +9709,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.readingAll = [];
     cloud.classStats = null;
     cloud.classStatsMissing = false;
+    cloud.intercession = [];
+    cloud.intercessionMissing = false;
+    cloud.prayerFlagsMissing = false;
     cloud.resolutions = [];
     cloud.resMissing = false;
     if (cloud.channel && cloud.sb) {
@@ -8663,7 +9725,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     saveLastProfile();
     showAppAfterLogin();
     if (!cloud.schemaMissing) {
-      showToast(cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName} 계정으로 연결됐어요` : `🌱 학생 · ${cloud.displayName} 계정으로 연결됐어요`, 2400);
+      showToast(roleEmojiLabel(cloud.role) + ` · ${cloud.displayName} 계정으로 연결됐어요`, 2400);
     }
   }
 
@@ -8689,6 +9751,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     cloud.readingAll = [];
     cloud.classStats = null;
     cloud.classStatsMissing = false;
+    cloud.intercession = [];
+    cloud.intercessionMissing = false;
+    cloud.prayerFlagsMissing = false;
     cloud.resolutions = [];
     cloud.resMissing = false;
     cloud.refreshing = false;
@@ -8829,7 +9894,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       return {
         email: String(obj.email || ""),
         displayName: String(obj.displayName || ""),
-        role: obj.role === "teacher" ? "teacher" : "student"
+        role: obj.role === "pastor" ? "pastor" : (obj.role === "teacher" ? "teacher" : "student")
       };
     } catch (e) { return null; }
   }
@@ -8839,7 +9904,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       localStorage.setItem(KEY_LAST_PROFILE, JSON.stringify({
         email: cloud.email,
         displayName: cloud.displayName || String(cloud.email).split("@")[0],
-        role: cloud.role === "teacher" ? "teacher" : "student"
+        role: cloud.role === "pastor" ? "pastor" : (cloud.role === "teacher" ? "teacher" : "student")
       }));
     } catch (e) {}
   }
@@ -8849,9 +9914,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     if (!card || !who) return;
     const p = readLastProfile();
     if (!p || !p.email) { card.style.display = "none"; who.textContent = ""; return; }
-    const roleLabel = p.role === "teacher" ? "선생님" : "학생";
+    const roleLabel = roleEmojiLabel(p.role);
     const nm = p.displayName || String(p.email).split("@")[0];
-    who.textContent = `🌱 ${nm}(${roleLabel}) · ${p.email}`;
+    who.textContent = `${roleLabel} ${nm} · ${p.email}`;
     card.style.display = "block";
   }
   function refreshLandingTitle() {
@@ -8939,7 +10004,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.body.classList.remove("auth-pending", "auth-locked", "bible-only");
     if (wasBibleOnly) {
       // 성경만 보기에서 로그인으로 넘어오면 역할 기본 탭으로
-      currentTab = cloud.role === "teacher" ? "attendance" : "prayer";
+      currentTab = (cloud.role === "teacher" || cloud.role === "pastor") ? "attendance" : "prayer";
       sessionStorage.setItem("ui:tab", currentTab);
     }
     applyRoleUI();
@@ -8955,7 +10020,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       cloud.profiles = d.profileRows.map(p => ({
         id: p.id,
         displayName: p.display_name || "이름없음",
-        role: p.role === "teacher" ? "teacher" : "student",
+        role: p.role === "pastor" ? "pastor" : (p.role === "teacher" ? "teacher" : "student"),
         gradeGroup: String(p.grade_group || "").trim()
       }));
     }
@@ -9033,7 +10098,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   // · 없으면 새 학생 행을 insert
   // · 오류는 콘솔 경고만 남기고 앱 전체를 멈추지 않는다
   async function syncStudentsFromProfiles(profileRows, studentsRes) {
-    if (cloud.role !== "teacher" || !cloud.sb) return 0;
+    if (cloud.role !== "teacher" && cloud.role !== "pastor") return 0;
     if (syncingStudents) return 0;
     if (!studentsRes || studentsRes.error || !Array.isArray(studentsRes.data)) return 0;
     if (!Array.isArray(profileRows)) return 0;
@@ -9041,7 +10106,12 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     let added = 0, linked = 0;
     try {
       const rows = studentsRes.data;
-      const studentProfiles = profileRows.filter(p => p && p.id && p.role === "student");
+      let studentProfiles = profileRows.filter(p => p && p.id && p.role === "student");
+      if (cloud.role === "teacher") {
+        const myCls = String(cloud.gradeGroup || "").trim();
+        if (!myCls) { syncingStudents = false; return 0; }
+        studentProfiles = studentProfiles.filter(p => String(p.grade_group || "").trim() === myCls);
+      }
       for (let i = 0; i < studentProfiles.length; i++) {
         const p = studentProfiles[i];
         const nm = String(p.display_name || "").trim();
@@ -9147,7 +10217,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           }
         }
         // 기존 프로필에 학년·반이 비어 있으면 가입 때 저장해 둔 값으로 조용히 보정 (role은 건드리지 않음)
-        if (prof && prof.role !== "teacher" && !String(prof.grade_group || "").trim()) {
+        if (prof && prof.role === "student" && !String(prof.grade_group || "").trim()) {
           const gg = pendingGradeGroup();
           if (gg) {
             try {
@@ -9163,7 +10233,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       }
       if (prof) {
         cloud.profile = prof;
-        cloud.role = prof.role === "teacher" ? "teacher" : "student";
+        cloud.role = prof.role === "pastor" ? "pastor" : (prof.role === "teacher" ? "teacher" : "student");
         cloud.displayName = prof.display_name || pendingDisplayName();
         cloud.gradeGroup = String(prof.grade_group || "").trim();
       } else if (!cloud.role) {
@@ -9173,16 +10243,18 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       }
 
       const role = cloud.role;
+      const isStaff = role === "teacher" || role === "pastor";
       const empty = Promise.resolve({ data: [], error: null });
       const [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice, rRes, rStats] = await Promise.all([
-        // profiles: 선생님은 RLS로 전체(학생 포함) 프로필을, 학생은 본인 것만 받는다.
+        // profiles: 선생님·목사님은 전체(학생 포함) 프로필을, 학생은 본인 것만 받는다.
         cloud.sb.from("profiles").select("id,display_name,role,grade_group"),
-        role === "teacher" ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
-        role === "teacher" ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
-        cloud.sb.from("prayers").select("id,owner_id,title,status,answer_note,created_at,updated_at").order("created_at", { ascending: false }),
+        isStaff ? cloud.sb.from("students").select("*").order("created_at", { ascending: true }) : empty,
+        isStaff ? cloud.sb.from("attendance").select("student_id,sunday_date,status") : empty,
+        // 기도제목: 새 컬럼(중보기도·익명)이 아직 없어도 기존 목록이 정상 로드되도록 별도 함수로 조회
+        fetchPrayersWithFlags(),
         cloud.sb.from("meditations").select("id,owner_id,meditation_date,passage_ref,content,created_at,updated_at").order("meditation_date", { ascending: false }),
-        // reading_progress: 선생님은 전체 학생 통독 기록, 학생은 본인 기록만
-        role === "teacher"
+        // reading_progress: 선생님·목사님은 학생 통독 기록, 학생은 본인 기록만
+        isStaff
           ? cloud.sb.from("reading_progress").select("owner_id,book_idx,chapter_idx,read_date")
           : cloud.sb.from("reading_progress").select("owner_id,book_idx,chapter_idx,read_date").eq("owner_id", uid),
         cloud.sb.from("events").select("*").order("start_date", { ascending: true }),
@@ -9194,6 +10266,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           : Promise.resolve({ data: null, error: null })
       ]);
       [rNames, rStudents, rAtt, rPrayers, rMed, rReading, rEvents, rNotice].forEach(capture);
+
+      // 중보기도 나눔 RPC (함수가 없어도 앱이 멈추지 않음)
+      await loadIntercessionPrayers();
 
       // 결단(resolutions)은 테이블이 아직 없어도 앱 전체가 멈추지 않도록 따로 처리
       let resOk = false;
@@ -9236,8 +10311,8 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       (rNames.data || []).forEach(p => { names[p.id] = p.display_name; });
       names[uid] = names[uid] || cloud.displayName;
 
-      // 선생님: 새로 가입한 학생이 아직 출석부에 없으면 자동으로 추가/연결한다.
-      if (role === "teacher") {
+      // 선생님·목사님: 새로 가입한 학생이 아직 출석부에 없으면 자동으로 추가/연결한다.
+      if (isStaff) {
         await syncStudentsFromProfiles(rNames.data || [], rStudents);
       }
 
@@ -9341,12 +10416,40 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const em = document.getElementById("accountEmail");
     const hint = document.getElementById("accountSchemaHint");
     const up = document.getElementById("uploadLocalBtn");
-    if (who) who.textContent = cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName}` : `🌱 학생 · ${cloud.displayName}`;
+    const clsTxt = cloud.gradeGroup ? ` (${cloud.gradeGroup})` : "";
+    if (who) {
+      who.textContent = cloud.role === "pastor"
+        ? `✝️ 목사님 · ${cloud.displayName}`
+        : (cloud.role === "teacher" ? `👑 선생님 · ${cloud.displayName}${clsTxt}` : `🌱 학생 · ${cloud.displayName}${clsTxt}`);
+    }
     if (em) em.textContent = cloud.email || (cloud.user && cloud.user.email) || "";
     if (hint) hint.style.display = cloud.schemaMissing ? "block" : "none";
     const resHint = document.getElementById("accountResHint");
     if (resHint) resHint.style.display = cloud.resMissing ? "block" : "none";
-    if (up) up.style.display = cloud.role === "teacher" ? "block" : "none";
+    if (up) up.style.display = isTeacherRole() ? "block" : "none";
+
+    // 선생님: 담당 반 선택 영역
+    const tBlock = document.getElementById("teacherClassBlock");
+    if (tBlock) {
+      const isPlainTeacher = cloud.role === "teacher";
+      tBlock.style.display = isPlainTeacher ? "block" : "none";
+      if (isPlainTeacher) {
+        const cur = document.getElementById("teacherClassCurrent");
+        const picker = document.getElementById("teacherClassPicker");
+        const locked = document.getElementById("teacherClassLockedHint");
+        if (cloud.gradeGroup) {
+          if (cur) cur.textContent = `담당 반: ${cloud.gradeGroup}`;
+          if (picker) picker.style.display = "none";
+          if (locked) locked.style.display = "block";
+        } else {
+          if (cur) cur.textContent = "아직 담당 반이 정해지지 않았어요. 한 번만 선택할 수 있어요.";
+          if (picker) picker.style.display = "block";
+          if (locked) locked.style.display = "none";
+        }
+      }
+    }
+    const roleBtn = document.getElementById("openRoleManageBtn");
+    if (roleBtn) roleBtn.style.display = (cloud.role === "pastor") ? "block" : "none";
   }
 
   function applyRoleUI() {
@@ -9354,6 +10457,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     const active = isCloud();
     b.classList.toggle("cloud-mode", active);
     b.classList.toggle("offline-mode", !active);
+    b.classList.toggle("role-pastor", active && cloud.role === "pastor");
     b.classList.toggle("role-teacher", active && cloud.role === "teacher");
     b.classList.toggle("role-student", active && cloud.role === "student");
 
@@ -9368,15 +10472,24 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     if (chip) {
       if (!active) {
         chip.textContent = "☁️ 로그인";
-        chip.classList.remove("signed-in");
+        chip.classList.remove("signed-in", "chip-pastor", "chip-teacher");
         chip.title = "클라우드 로그인 · 회원가입";
       } else {
         const nm = shortName(cloud.displayName);
-        chip.textContent = cloud.role === "teacher" ? `👑 선생님 · ${nm}` : `🌱 학생 · ${nm}`;
+        const clsTxt = cloud.gradeGroup ? ` (${shortName(cloud.gradeGroup)})` : "";
+        if (cloud.role === "pastor") chip.textContent = `✝️ 목사님 · ${nm}`;
+        else if (cloud.role === "teacher") chip.textContent = `👑 선생님 · ${nm}${clsTxt}`;
+        else chip.textContent = `🌱 학생 · ${nm}${clsTxt}`;
         chip.classList.add("signed-in");
-        chip.title = "클라우드 계정 설정 열기";
+        chip.classList.toggle("chip-pastor", cloud.role === "pastor");
+        chip.classList.toggle("chip-teacher", cloud.role === "teacher");
+        chip.title = cloud.role === "pastor" ? "목사님 계정 · 설정 열기" : (cloud.role === "teacher" ? "선생님 계정 · 설정 열기" : "학생 계정 · 설정 열기");
       }
     }
+
+    // 선생님(담당 반 미배정) 안내 배너
+    const tb = document.getElementById("teacherClassBanner");
+    if (tb) tb.style.display = (active && cloud.role === "teacher" && !cloud.gradeGroup) ? "block" : "none";
 
     const ta = document.getElementById("noticeBodyInput");
     if (ta) {
@@ -9389,6 +10502,125 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     else if (cloud.schemaMissing) showCloudBanner(SCHEMA_MISSING_MSG + " (실행 후 설정의 '🔄 클라우드 새로고침'을 눌러 주세요.)");
 
     updateAccountBlock();
+    renderPastorBars();
+  }
+
+  // ---- 목사님 전용: 구성원 · 역할 · 반 관리 ----
+  function openRoleManageModal() {
+    if (!isPastorRole()) { showToast("목사님만 구성원을 관리할 수 있어요"); return; }
+    renderRoleManageList();
+    openModal("roleManageModal");
+  }
+
+  function renderRoleManageList() {
+    const listEl = document.getElementById("roleManageList");
+    if (!listEl) return;
+    const order = { pastor: 0, teacher: 1, student: 2 };
+    const list = (cloud.profiles || []).slice().sort((a, b) => {
+      const oa = order[a.role] != null ? order[a.role] : 3;
+      const ob = order[b.role] != null ? order[b.role] : 3;
+      if (oa !== ob) return oa - ob;
+      return String(a.displayName || "").localeCompare(String(b.displayName || ""), "ko");
+    });
+    if (!list.length) {
+      listEl.innerHTML = `<div class="tmb-empty">아직 가입한 구성원이 없어요.</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map(p => {
+      const isMe = cloud.user && p.id === cloud.user.id;
+      const roleTxt = p.role === "pastor" ? "목사님" : (p.role === "teacher" ? "선생님" : "학생");
+      return `<div class="rm-row ${isMe ? "rm-me" : ""}" data-rm-id="${escapeHtml(p.id)}">
+        <div class="rm-name">${escapeHtml(p.displayName || "이름없음")}${isMe ? " (나)" : ""}<span class="rm-meta">${roleTxt}${p.gradeGroup ? ` · ${escapeHtml(p.gradeGroup)}` : ""}</span></div>
+        <div class="rm-fields">
+          <select class="select" data-rm-role aria-label="${escapeHtml(p.displayName || "")} 역할">
+            <option value="student" ${p.role === "student" ? "selected" : ""}>🌱 학생</option>
+            <option value="teacher" ${p.role === "teacher" ? "selected" : ""}>👑 선생님</option>
+            <option value="pastor" ${p.role === "pastor" ? "selected" : ""}>✝️ 목사님</option>
+          </select>
+          <input type="text" class="input" data-rm-class value="${escapeHtml(p.gradeGroup || "")}" placeholder="반 (예: 중2 1반)" maxlength="30">
+          <button type="button" class="primary-btn rm-save" data-rm-save>저장</button>
+        </div>
+      </div>`;
+    }).join("");
+    listEl.querySelectorAll("[data-rm-save]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const row = btn.closest(".rm-row");
+        if (!row) return;
+        const targetId = row.dataset.rmId;
+        const roleSel = row.querySelector("[data-rm-role]");
+        const classInp = row.querySelector("[data-rm-class]");
+        const newRole = roleSel ? roleSel.value : "student";
+        const newClass = classInp ? classInp.value.trim() : "";
+        if (cloud.user && targetId === cloud.user.id && newRole !== "pastor") {
+          askConfirm("내 역할 바꾸기", "본인을 목사님에서 내리면 더 이상 구성원·역할을 관리할 수 없어요. 계속할까요?", () => { saveRoleChange(targetId, newRole, newClass, btn); }, "바꾸기");
+          return;
+        }
+        saveRoleChange(targetId, newRole, newClass, btn);
+      });
+    });
+  }
+
+  async function saveRoleChange(targetId, newRole, newClass, btn) {
+    if (!isCloud() || !isPastorRole()) { showToast("목사님만 역할을 바꿀 수 있어요"); return; }
+    if (btn) btn.disabled = true;
+    try {
+      const res = await cloud.sb.from("profiles")
+        .update({ role: newRole, grade_group: newClass })
+        .eq("id", targetId)
+        .select("id,display_name,role,grade_group")
+        .maybeSingle();
+      if (res.error) { handleCloudError(res.error, "역할 저장"); return; }
+      if (res.data) {
+        const p = (cloud.profiles || []).find(x => x.id === targetId);
+        if (p) { p.role = res.data.role; p.gradeGroup = String(res.data.grade_group || "").trim(); }
+      }
+      showToast("역할 · 반을 저장했어요", 2200);
+      renderRoleManageList();
+      applyRoleUI();
+      if (targetId === cloud.user.id && newRole !== "pastor") {
+        closeModal("roleManageModal");
+        await pullAll({ force: true });
+      } else {
+        pullAll({ force: false });
+      }
+    } catch (e) {
+      handleCloudError(e, "역할 저장");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  // ---- 선생님: 담당 반 저장 ----
+  async function saveTeacherClass() {
+    if (!isCloud() || cloud.role !== "teacher") return;
+    if (cloud.gradeGroup) { showToast("이미 배정된 반은 목사님만 변경할 수 있어요"); return; }
+    const gg = readGradeGroup("tchr");
+    if (!gg) { showToast("담당 반(학년 · 반)을 선택해 주세요"); return; }
+    const btn = document.getElementById("teacherClassSaveBtn");
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+    try {
+      const res = await cloud.sb.from("profiles")
+        .update({ grade_group: gg })
+        .eq("id", cloud.user.id)
+        .select("id,display_name,role,grade_group")
+        .maybeSingle();
+      if (res.error) { handleCloudError(res.error, "담당 반 저장"); return; }
+      if (res.data) {
+        cloud.gradeGroup = String(res.data.grade_group || gg).trim();
+        cloud.profile = Object.assign({}, cloud.profile || {}, res.data);
+      } else {
+        cloud.gradeGroup = gg;
+      }
+      updateAccountBlock();
+      applyRoleUI();
+      showToast(`담당 반을 ${gg}(으)로 저장했어요`, 2400);
+      await pullAll({ force: true });
+    } catch (e) {
+      handleCloudError(e, "담당 반 저장");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "담당 반 저장"; }
+    }
   }
 
   // ---- Mutations pushed to Supabase ----
@@ -9826,6 +11058,25 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     showToast("기억한 계정 정보를 지웠어요", 2200);
   });
   document.getElementById("bibleOnlyLinkBtn").addEventListener("click", () => { enterBibleOnly(); });
+
+  // ---- 3단계 역할 와이어링 ----
+  (function wireRoleExtras() {
+    const bannerBtn = document.getElementById("teacherClassBannerBtn");
+    if (bannerBtn) bannerBtn.addEventListener("click", openSettingsModal);
+    const roleBtn = document.getElementById("openRoleManageBtn");
+    if (roleBtn) roleBtn.addEventListener("click", openRoleManageModal);
+    const tcSave = document.getElementById("teacherClassSaveBtn");
+    if (tcSave) tcSave.addEventListener("click", saveTeacherClass);
+    const tcSel = document.getElementById("tchrClassSelect");
+    if (tcSel) tcSel.addEventListener("change", () => syncGradeCustomVisibility("tchr"));
+    const kwInp = document.getElementById("pastorKeywordInput");
+    if (kwInp) kwInp.addEventListener("input", () => {
+      pastorKeywordSearch = kwInp.value.trim();
+      if (currentTab === "prayer") renderPrayers();
+    });
+    const kwClear = document.getElementById("kwClearBtn");
+    if (kwClear) kwClear.addEventListener("click", clearPastorKeyword);
+  })();
 
   // ---- Init ----
   initAuthLanding();
