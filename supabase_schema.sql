@@ -397,7 +397,7 @@ as $$
   select exists (
     select 1 from public.profiles p
     where p.id = p_owner_id
-      and coalesce(btrim(p.grade_group), '') <> ''
+      and coalesce(btrim(p.grade_group), '') != ''
       and btrim(p.grade_group) = public.my_grade_group()
   );
 $$;
@@ -413,7 +413,7 @@ as $$
   select exists (
     select 1 from public.students s
     where s.id = p_student_id
-      and coalesce(btrim(s.grade_group), '') <> ''
+      and coalesce(btrim(s.grade_group), '') != ''
       and btrim(s.grade_group) = public.my_grade_group()
   );
 $$;
@@ -435,14 +435,14 @@ begin
   if new.id is distinct from old.id then
     raise exception '프로필 아이디는 변경할 수 없습니다' using errcode = '42501';
   end if;
-  if new.id <> auth.uid() then
+  if new.id != auth.uid() then
     raise exception '다른 사용자의 프로필은 목사님만 수정할 수 있습니다' using errcode = '42501';
   end if;
   if new.role is distinct from old.role then
     raise exception '본인 역할은 변경할 수 없습니다' using errcode = '42501';
   end if;
   if btrim(coalesce(new.grade_group, '')) is distinct from btrim(coalesce(old.grade_group, '')) then
-    if btrim(coalesce(old.grade_group, '')) <> '' then
+    if btrim(coalesce(old.grade_group, '')) != '' then
       raise exception '이미 배정된 반은 목사님만 변경할 수 있습니다' using errcode = '42501';
     end if;
   end if;
@@ -478,11 +478,11 @@ create policy "students_teacher_all" on public.students
   for all
   using (
     public.is_pastor()
-    or (public.is_teacher() and coalesce(btrim(grade_group), '') <> '' and btrim(grade_group) = public.my_grade_group())
+    or (public.is_teacher() and coalesce(btrim(grade_group), '') != '' and btrim(grade_group) = public.my_grade_group())
   )
   with check (
     public.is_pastor()
-    or (public.is_teacher() and coalesce(btrim(grade_group), '') <> '' and btrim(grade_group) = public.my_grade_group())
+    or (public.is_teacher() and coalesce(btrim(grade_group), '') != '' and btrim(grade_group) = public.my_grade_group())
   );
 
 -- attendance: 목사님 전체 / 선생님은 담당 반 학생의 출석만 조회·수정
@@ -613,11 +613,11 @@ as $$
     p.is_anonymous,
     (p.owner_id = auth.uid()) as is_mine,
     case
-      when p.is_anonymous and not public.is_pastor() and p.owner_id <> auth.uid() then '익명'
+      when p.is_anonymous and not public.is_pastor() and p.owner_id != auth.uid() then '익명'
       else coalesce(nullif(btrim(pr.display_name), ''), '이름없음')
     end as author_name,
     case
-      when p.is_anonymous and not public.is_pastor() and p.owner_id <> auth.uid() then ''
+      when p.is_anonymous and not public.is_pastor() and p.owner_id != auth.uid() then ''
       else coalesce(btrim(pr.grade_group), '')
     end as grade_group,
     p.created_at
@@ -643,3 +643,41 @@ revoke all on function public.guard_profile_update() from public, anon;
 grant execute on function public.guard_profile_update() to authenticated;
 revoke all on function public.get_intercession_prayers() from public, anon;
 grant execute on function public.get_intercession_prayers() to authenticated;
+
+-- ============================================================
+-- 12. 학년별 반 개수 설정 (app_settings) — 목사님이 중1~고3 반 수를 0~10반으로 조절
+--     · 공개 설정(개인정보 없음): 로그인 전 회원가입 화면에서도 읽기 가능 (anon select 허용)
+--     · 쓰기(insert/update/delete)는 목사님(public.is_pastor())만 가능
+--     · 여러 번 실행해도 안전합니다 (멱등 · 이미 저장된 설정은 유지)
+-- ============================================================
+create table if not exists public.app_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.app_settings enable row level security;
+
+grant select on public.app_settings to anon, authenticated;
+revoke insert, update, delete on public.app_settings from anon;
+grant insert, update, delete on public.app_settings to authenticated;
+
+drop policy if exists "app_settings_select_all" on public.app_settings;
+create policy "app_settings_select_all" on public.app_settings
+  for select using (true);
+
+drop policy if exists "app_settings_pastor_insert" on public.app_settings;
+create policy "app_settings_pastor_insert" on public.app_settings
+  for insert with check (public.is_pastor());
+
+drop policy if exists "app_settings_pastor_update" on public.app_settings;
+create policy "app_settings_pastor_update" on public.app_settings
+  for update using (public.is_pastor()) with check (public.is_pastor());
+
+drop policy if exists "app_settings_pastor_delete" on public.app_settings;
+create policy "app_settings_pastor_delete" on public.app_settings
+  for delete using (public.is_pastor());
+
+insert into public.app_settings (key, value)
+values ('class_counts', '{"중1":3,"중2":3,"중3":3,"고1":3,"고2":3,"고3":3}'::jsonb)
+on conflict (key) do nothing;

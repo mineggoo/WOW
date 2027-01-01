@@ -3583,6 +3583,86 @@ body.role-student #noticeBodyInput {
   margin-bottom: 4px;
 }
 
+/* 목사님: 학년별 반 개수 설정 */
+.cc-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 12px 10px;
+  background: #F7FBF8;
+  margin-bottom: 12px;
+}
+.cc-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand);
+  margin-bottom: 4px;
+}
+.cc-hint {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+.cc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid #EDF1EE;
+}
+.cc-row:first-child { border-top: none; }
+.cc-grade {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cc-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cc-step {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  color: var(--brand);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.cc-step:disabled { opacity: 0.35; cursor: default; }
+.cc-val {
+  min-width: 40px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.cc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cc-preview {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.cc-foot .primary-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
 /* ---- 초기 로그인 화면 (#authLanding) · 로그인 확인 중 (#authLoading) ---- */
 body.auth-pending .app-header,
 body.auth-pending main.container,
@@ -4217,27 +4297,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <div class="field" id="landingGradeField" style="display:none;">
           <label for="landingGradeSelect">학년 · 반 <span class="auth-grade-opt">(선택)</span></label>
           <div class="auth-grade-row">
-            <select class="select" id="landingGradeSelect" aria-label="학년 선택">
-              <option value="">학년 선택 안 함</option>
-              <option value="중1">중1</option>
-              <option value="중2">중2</option>
-              <option value="중3">중3</option>
-              <option value="고1">고1</option>
-              <option value="고2">고2</option>
-              <option value="고3">고3</option>
-              <option value="청년/기타">청년/기타</option>
-            </select>
-            <select class="select" id="landingClassSelect" aria-label="반 선택">
-              <option value="">반 선택 안 함</option>
-              <option value="1반">1반</option>
-              <option value="2반">2반</option>
-              <option value="3반">3반</option>
-              <option value="4반">4반</option>
-              <option value="5반">5반</option>
-              <option value="__custom__">직접 입력</option>
-            </select>
+            <select class="select" id="landingGradeSelect" aria-label="학년 선택"></select>
+            <select class="select" id="landingClassSelect" aria-label="반 선택"></select>
           </div>
-          <input type="text" class="input auth-grade-custom" id="landingClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;">
         </div>
         <div class="field">
           <label for="landingEmailInput">이메일</label>
@@ -4926,8 +4988,11 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <input type="text" class="input" id="memberNameInput" placeholder="예: 김민준" required maxlength="30">
       </div>
       <div class="field">
-        <label for="memberGroupInput">학년 · 소그룹 (선택)</label>
-        <input type="text" class="input" id="memberGroupInput" placeholder="예: 중1, 고2, 교사" maxlength="20">
+        <label for="memberGradeSelect">학년 · 반 (선택)</label>
+        <div class="auth-grade-row" id="memberGradeField">
+          <select class="select" id="memberGradeSelect" aria-label="학생 학년 선택"></select>
+          <select class="select" id="memberClassSelect" aria-label="학생 반 선택"></select>
+        </div>
       </div>
       <div class="field">
         <label for="memberPhoneInput">전화번호 (선택)</label>
@@ -5052,27 +5117,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
           <div class="teacher-class-current" id="teacherClassCurrent"></div>
           <div id="teacherClassPicker" style="display:none;">
             <div class="auth-grade-row" id="tchrGradeField">
-              <select class="select" id="tchrGradeSelect" aria-label="담당 학년 선택">
-                <option value="">학년 선택</option>
-                <option value="중1">중1</option>
-                <option value="중2">중2</option>
-                <option value="중3">중3</option>
-                <option value="고1">고1</option>
-                <option value="고2">고2</option>
-                <option value="고3">고3</option>
-                <option value="청년/기타">청년/기타</option>
-              </select>
-              <select class="select" id="tchrClassSelect" aria-label="담당 반 선택">
-                <option value="">반 선택</option>
-                <option value="1반">1반</option>
-                <option value="2반">2반</option>
-                <option value="3반">3반</option>
-                <option value="4반">4반</option>
-                <option value="5반">5반</option>
-                <option value="__custom__">직접 입력</option>
-              </select>
+              <select class="select" id="tchrGradeSelect" aria-label="담당 학년 선택"></select>
+              <select class="select" id="tchrClassSelect" aria-label="담당 반 선택"></select>
             </div>
-            <input type="text" class="input auth-grade-custom" id="tchrClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;margin-top:6px;">
             <button type="button" class="primary-btn" id="teacherClassSaveBtn" style="width:100%;min-height:38px;margin-top:8px;font-size:13px;">담당 반 저장</button>
           </div>
           <div id="teacherClassLockedHint" style="display:none;font-size:11.5px;color:var(--ink-muted);line-height:1.45;">이미 배정된 반은 목사님만 변경할 수 있어요.</div>
@@ -5227,27 +5274,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       <div class="field" id="authGradeField" style="display:none;">
         <label for="authGradeSelect">학년 · 반 <span class="auth-grade-opt">(선택)</span></label>
         <div class="auth-grade-row">
-          <select class="select" id="authGradeSelect" aria-label="학년 선택">
-            <option value="">학년 선택 안 함</option>
-            <option value="중1">중1</option>
-            <option value="중2">중2</option>
-            <option value="중3">중3</option>
-            <option value="고1">고1</option>
-            <option value="고2">고2</option>
-            <option value="고3">고3</option>
-            <option value="청년/기타">청년/기타</option>
-          </select>
-          <select class="select" id="authClassSelect" aria-label="반 선택">
-            <option value="">반 선택 안 함</option>
-            <option value="1반">1반</option>
-            <option value="2반">2반</option>
-            <option value="3반">3반</option>
-            <option value="4반">4반</option>
-            <option value="5반">5반</option>
-            <option value="__custom__">직접 입력</option>
-          </select>
+          <select class="select" id="authGradeSelect" aria-label="학년 선택"></select>
+          <select class="select" id="authClassSelect" aria-label="반 선택"></select>
         </div>
-        <input type="text" class="input auth-grade-custom" id="authClassCustomInput" placeholder="반·소그룹 직접 입력 (예: 새벽반)" maxlength="12" autocomplete="off" style="display:none;">
       </div>
       <div class="field">
         <label for="authEmailInput">이메일</label>
@@ -5276,8 +5305,18 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
         <svg class="glyph"><use href="#glyph-x"></use></svg>
       </button>
     </div>
-    <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">목사님만 역할과 반을 바꿀 수 있어요. 역할을 고치고 반을 입력한 뒤 <strong>저장</strong>을 누르면 바로 반영돼요.</p>
-    <div id="roleManageList" style="max-height:56vh;overflow-y:auto;"></div>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-muted);line-height:1.5;">목사님만 역할과 반을 바꿀 수 있어요. 역할과 학년·반을 고른 뒤 <strong>저장</strong>을 누르면 바로 반영돼요.</p>
+    <div class="cc-card" id="classCountConfig">
+      <div class="cc-title">🏫 학년별 반 개수 설정</div>
+      <p class="cc-hint">학년마다 반이 몇 반까지 있는지 정해요. 0으로 두면 회원가입과 반 선택 목록에서 그 학년이 숨겨져요. (0~10반)</p>
+      <div id="classCountRows"></div>
+      <div class="cc-foot">
+        <span class="cc-preview" id="classCountPreview">현재 총 18개 반</span>
+        <button type="button" class="primary-btn" id="classCountSaveBtn">반 설정 저장</button>
+      </div>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--ink);margin:4px 0 6px;">👥 구성원</div>
+    <div id="roleManageList" style="max-height:42vh;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -7270,7 +7309,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("memberModalTitle").textContent = "학생 추가";
     document.getElementById("editMemberId").value = "";
     document.getElementById("memberNameInput").value = "";
-    document.getElementById("memberGroupInput").value = (isCloud() && cloud.role === "teacher" && cloud.gradeGroup) ? cloud.gradeGroup : "";
+    populateGradePair("member", (isCloud() && cloud.role === "teacher" && cloud.gradeGroup) ? cloud.gradeGroup : "");
     document.getElementById("memberPhoneInput").value = "";
     document.getElementById("memberBirthdayInput").value = "";
     document.getElementById("memberContactTimeInput").value = "";
@@ -7290,7 +7329,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     document.getElementById("memberModalTitle").textContent = "학생 정보 · 메모";
     document.getElementById("editMemberId").value = m.id;
     document.getElementById("memberNameInput").value = m.name || "";
-    document.getElementById("memberGroupInput").value = m.group || "";
+    populateGradePair("member", m.group || "");
     document.getElementById("memberPhoneInput").value = m.phone || "";
     document.getElementById("memberBirthdayInput").value = m.birthday || "";
     document.getElementById("memberContactTimeInput").value = m.contactTime || "";
@@ -7518,7 +7557,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     e.preventDefault();
     const editId = document.getElementById("editMemberId").value;
     const name = document.getElementById("memberNameInput").value.trim();
-    const group = document.getElementById("memberGroupInput").value.trim();
+    const group = readGradeGroup("member");
     const phone = document.getElementById("memberPhoneInput").value.trim();
     const birthday = document.getElementById("memberBirthdayInput").value;
     const contactTime = document.getElementById("memberContactTimeInput").value.trim();
@@ -9764,40 +9803,263 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     try { return String(localStorage.getItem(KEY_CLOUD_PENDING_GRADE) || "").trim().slice(0, 30); } catch (e) { return ""; }
   }
 
-  // ---- 회원가입 '학년 · 반' 선택 컨트롤 (랜딩 · 모달 공통) ----
+  // ---- 학년 · 반 2단 선택기 + 학년별 반 개수 설정 (기본: 중1~고3 · 각 3반) ----
+  const GRADE_LIST = ["중1", "중2", "중3", "고1", "고2", "고3"];
+  const DEFAULT_CLASS_COUNT = 3;
+  const MAX_CLASS_COUNT = 10;
+  const KEY_CLASS_COUNTS = "cfg:classCounts";
+  const APP_SETTINGS_CLASS_KEY = "class_counts";
+
+  function normalizeClassCounts(raw) {
+    let src = raw;
+    if (typeof src === "string") {
+      try { src = JSON.parse(src); } catch (e) { src = null; }
+    }
+    const out = {};
+    for (let i = 0; i < GRADE_LIST.length; i++) {
+      const g = GRADE_LIST[i];
+      let n = DEFAULT_CLASS_COUNT;
+      if (src && typeof src === "object" && Object.prototype.hasOwnProperty.call(src, g)) {
+        const v = Number(src[g]);
+        if (isFinite(v)) n = Math.round(v);
+      }
+      if (n < 0) n = 0;
+      if (n > MAX_CLASS_COUNT) n = MAX_CLASS_COUNT;
+      out[g] = n;
+    }
+    return out;
+  }
+  function loadStoredClassCounts() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY_CLASS_COUNTS); } catch (e) { raw = null; }
+    return normalizeClassCounts(raw);
+  }
+  function storeClassCounts(counts) {
+    try { localStorage.setItem(KEY_CLASS_COUNTS, JSON.stringify(counts)); } catch (e) {}
+  }
+  let classCounts = loadStoredClassCounts();
+  let classCountDraft = null;
+  let classCountDraftDirty = false;
+  let classCountsSyncing = false;
+  let lastClassCountsFetchAt = 0;
+
+  function classCountOf(grade) {
+    const g = String(grade || "").trim();
+    if (!g) return 0;
+    const n = classCounts[g];
+    return (typeof n === "number") ? n : DEFAULT_CLASS_COUNT;
+  }
+  function totalClassCount(counts) {
+    let t = 0;
+    for (let i = 0; i < GRADE_LIST.length; i++) t += counts[GRADE_LIST[i]] || 0;
+    return t;
+  }
+  function classOptionsFor(grade) {
+    const n = classCountOf(grade);
+    const arr = [];
+    for (let i = 1; i <= n; i++) arr.push(i + "반");
+    return arr;
+  }
+  function gradeOptionsList() {
+    const arr = [];
+    for (let i = 0; i < GRADE_LIST.length; i++) {
+      const g = GRADE_LIST[i];
+      if (classCountOf(g) > 0) arr.push(g);
+    }
+    return arr;
+  }
+  // 기존 값 "중2 1반" · "고3" · "1반" · "청년/기타" 를 학년/반으로 나눈다
+  function parseGradeGroup(str) {
+    const s = String(str || "").trim();
+    if (!s) return { grade: "", cls: "" };
+    const parts = s.split(/\s+/);
+    if (parts.length >= 2) return { grade: parts[0], cls: parts.slice(1).join(" ") };
+    if (/^[0-9]+반$/.test(s)) return { grade: "", cls: s };
+    return { grade: s, cls: "" };
+  }
+
   function gradeFieldEls(prefix) {
     return {
       wrap: document.getElementById(prefix + "GradeField"),
       grade: document.getElementById(prefix + "GradeSelect"),
-      cls: document.getElementById(prefix + "ClassSelect"),
-      custom: document.getElementById(prefix + "ClassCustomInput")
+      cls: document.getElementById(prefix + "ClassSelect")
     };
   }
-  function syncGradeCustomVisibility(prefix) {
+  function gradePlaceholderFor(prefix) {
+    return prefix === "tchr" ? "학년 선택" : "학년 선택 안 함";
+  }
+  function classPlaceholderFor(prefix) {
+    return prefix === "tchr" ? "반 선택" : "반 선택 안 함";
+  }
+
+  // 셀렉트 옵션을 새로 채운다. 목록에 없는 기존 값은 "(기존)" 옵션으로 남겨 유실을 막는다.
+  function setSelectOptions(sel, placeholder, values, selectedVal, existingLabel) {
+    if (!sel) return;
+    const cur = String(selectedVal || "");
+    let html = `<option value="">${escapeHtml(placeholder || "선택 안 함")}</option>`;
+    for (let i = 0; i < values.length; i++) {
+      const v = values[i];
+      html += `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`;
+    }
+    if (cur && values.indexOf(cur) === -1) {
+      html += `<option value="${escapeHtml(cur)}">${escapeHtml(cur)} ${escapeHtml(existingLabel || "(기존)")}</option>`;
+    }
+    sel.innerHTML = html;
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = "";
+  }
+
+  function populateGradeSelectPair(gradeSel, clsSel, value, gradePh, classPh) {
+    if (!gradeSel || !clsSel) return;
+    const parsed = parseGradeGroup(value);
+    setSelectOptions(gradeSel, gradePh || "학년 선택 안 함", gradeOptionsList(), parsed.grade, "(기존)");
+    const list = classOptionsFor(gradeSel.value || "");
+    setSelectOptions(clsSel, classPh || "반 선택 안 함", list, parsed.cls, "(기존)");
+  }
+  function syncClassSelectForGrade(gradeSel, clsSel, classPh, keepCls) {
+    if (!clsSel) return;
+    const cur = keepCls != null ? String(keepCls) : String(clsSel.value || "");
+    const list = classOptionsFor(gradeSel ? gradeSel.value || "" : "");
+    const keep = (cur && (list.indexOf(cur) !== -1 || keepCls != null)) ? cur : "";
+    setSelectOptions(clsSel, classPh || "반 선택 안 함", list, keep, "(기존)");
+  }
+  function populateGradePair(prefix, value) {
     const e = gradeFieldEls(prefix);
-    if (!e.cls || !e.custom) return;
-    const isCustom = e.cls.value === "__custom__";
-    e.custom.style.display = isCustom ? "block" : "none";
-    if (!isCustom) e.custom.value = "";
+    if (!e.grade || !e.cls) return;
+    populateGradeSelectPair(e.grade, e.cls, value, gradePlaceholderFor(prefix), classPlaceholderFor(prefix));
+  }
+  function onGradeFieldChange(prefix) {
+    const e = gradeFieldEls(prefix);
+    if (!e.grade || !e.cls) return;
+    syncClassSelectForGrade(e.grade, e.cls, classPlaceholderFor(prefix));
+  }
+  function readGradeGroupFromSelects(gradeSel, classSel) {
+    const g = gradeSel ? String(gradeSel.value || "").trim() : "";
+    const c = classSel ? String(classSel.value || "").trim() : "";
+    if (!g && !c) return "";
+    return (g && c) ? (g + " " + c) : (g || c);
   }
   function readGradeGroup(prefix) {
     const e = gradeFieldEls(prefix);
     if (!e.grade || !e.cls) return "";
-    const g = String(e.grade.value || "").trim();
-    let c = String(e.cls.value || "").trim();
-    if (c === "__custom__") c = String((e.custom && e.custom.value) || "").trim();
-    if (!g && !c) return "";
-    return (g && c) ? (g + " " + c) : (g || c);
+    return readGradeGroupFromSelects(e.grade, e.cls);
   }
   function resetGradeFields(prefix) {
-    const e = gradeFieldEls(prefix);
-    if (e.grade) e.grade.value = "";
-    if (e.cls) e.cls.value = "";
-    if (e.custom) { e.custom.value = ""; e.custom.style.display = "none"; }
+    populateGradePair(prefix, "");
   }
   function setGradeFieldVisible(prefix, visible) {
     const e = gradeFieldEls(prefix);
     if (e.wrap) e.wrap.style.display = visible ? "block" : "none";
+  }
+
+  // 반 개수가 바뀌면 화면의 모든 학년·반 선택기를 다시 채운다 (선택 중이던 값 유지)
+  function refreshAllGradeSelectors() {
+    ["landing", "auth", "tchr", "member"].forEach(prefix => {
+      const e = gradeFieldEls(prefix);
+      if (!e.grade || !e.cls) return;
+      populateGradePair(prefix, readGradeGroup(prefix));
+    });
+    const rmModal = document.getElementById("roleManageModal");
+    const rmList = document.getElementById("roleManageList");
+    const modalOpen = !!(rmModal && rmModal.classList.contains("open"));
+    if (rmList && (!modalOpen || !classCountDraftDirty)) renderRoleManageList();
+    renderClassCountConfig();
+  }
+
+  function applyClassCounts(raw, opts) {
+    const next = normalizeClassCounts(raw);
+    classCounts = next;
+    if (!(opts && opts.skipStore)) storeClassCounts(next);
+    if (!classCountDraftDirty) classCountDraft = normalizeClassCounts(next);
+    refreshAllGradeSelectors();
+    return next;
+  }
+
+  async function refreshClassCountsFromCloud(opts) {
+    if (!cloud.sb) return false;
+    const now = Date.now();
+    if (!(opts && opts.force) && now - lastClassCountsFetchAt < 60000) return false;
+    if (classCountsSyncing) return false;
+    classCountsSyncing = true;
+    lastClassCountsFetchAt = now;
+    try {
+      const res = await cloud.sb.from("app_settings").select("value").eq("key", APP_SETTINGS_CLASS_KEY).maybeSingle();
+      if (res && res.error) {
+        if (!isMissingTableError(res.error)) console.warn("[classCounts] read failed", res.error);
+        return false;
+      }
+      const val = res && res.data ? res.data.value : null;
+      if (val && typeof val === "object") {
+        applyClassCounts(val);
+        return true;
+      }
+    } catch (e) {
+      console.warn("[classCounts] read error", e);
+    } finally {
+      classCountsSyncing = false;
+    }
+    return false;
+  }
+
+  async function saveClassCountsToCloud(counts) {
+    if (!cloud.sb) return { ok: false, missing: true };
+    try {
+      const res = await cloud.sb.from("app_settings").upsert(
+        { key: APP_SETTINGS_CLASS_KEY, value: counts, updated_at: new Date().toISOString() },
+        { onConflict: "key" }
+      );
+      if (res && res.error) return { ok: false, missing: isMissingTableError(res.error), error: res.error };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, missing: isMissingTableError(e), error: e };
+    }
+  }
+
+  function renderClassCountConfig() {
+    const rowsEl = document.getElementById("classCountRows");
+    if (!rowsEl) return;
+    if (!classCountDraft) classCountDraft = normalizeClassCounts(classCounts);
+    let html = "";
+    for (let i = 0; i < GRADE_LIST.length; i++) {
+      const g = GRADE_LIST[i];
+      const n = classCountDraft[g];
+      html += `<div class="cc-row" data-cc-grade="${escapeHtml(g)}">
+        <span class="cc-grade">${escapeHtml(g)}</span>
+        <div class="cc-stepper">
+          <button type="button" class="cc-step" data-cc-step="-1" aria-label="${escapeHtml(g)} 반 줄이기"${n <= 0 ? " disabled" : ""}>−</button>
+          <span class="cc-val" data-cc-val>${n}반</span>
+          <button type="button" class="cc-step" data-cc-step="1" aria-label="${escapeHtml(g)} 반 늘리기"${n >= MAX_CLASS_COUNT ? " disabled" : ""}>+</button>
+        </div>
+      </div>`;
+    }
+    rowsEl.innerHTML = html;
+    const pv = document.getElementById("classCountPreview");
+    if (pv) pv.textContent = `현재 총 ${totalClassCount(classCountDraft)}개 반`;
+  }
+
+  async function saveClassCountsFromConfig() {
+    if (!isPastorRole()) { showToast("목사님만 반 개수를 바꿀 수 있어요"); return; }
+    const btn = document.getElementById("classCountSaveBtn");
+    if (btn && btn.disabled) return;
+    if (!classCountDraft) classCountDraft = normalizeClassCounts(classCounts);
+    const next = normalizeClassCounts(classCountDraft);
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+    try {
+      applyClassCounts(next);
+      classCountDraftDirty = false;
+      const res = await saveClassCountsToCloud(next);
+      if (res.ok) {
+        showToast(`반 설정을 저장했어요 · 현재 총 ${totalClassCount(next)}개 반`, 2600);
+      } else if (res.missing) {
+        showToast("이 기기에는 저장했어요. Supabase 12번 SQL을 실행하면 전 기기에도 공유돼요", 4200);
+      } else {
+        console.warn("[classCounts] save failed", res.error);
+        showToast("이 기기에는 저장했어요. 서버 공유는 잠시 후 다시 시도해 주세요", 3200);
+      }
+      renderRoleManageList();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "반 설정 저장"; }
+    }
   }
 
   function isUserEditing() {
@@ -9860,14 +10122,19 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       if (!authResolved && !cloud.active) showAuthLanding({ reset: false });
     }, 8000);
 
+    // 학년별 반 개수 설정을 조용히 불러온다 (비로그인 회원가입 화면도 공유 · 테이블이 없으면 기본값으로 동작)
+    refreshClassCountsFromCloud({ force: true });
     cloud.pollTimer = setInterval(() => {
       if (cloud.active && document.visibilityState === "visible") scheduleRefresh(0);
+      if (document.visibilityState === "visible") refreshClassCountsFromCloud();
     }, 20000);
     document.addEventListener("visibilitychange", () => {
       if (cloud.active && document.visibilityState === "visible" && Date.now() - cloud.lastPullAt > 2500) scheduleRefresh(0);
+      if (document.visibilityState === "visible") refreshClassCountsFromCloud();
     });
     window.addEventListener("focus", () => {
       if (cloud.active && Date.now() - cloud.lastPullAt > 2500) scheduleRefresh(0);
+      refreshClassCountsFromCloud();
     });
   }
 
@@ -10462,7 +10729,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
       const m = getMemberById(memberId);
       if (m) {
         document.getElementById("memberNameInput").value = m.name || "";
-        document.getElementById("memberGroupInput").value = m.group || "";
+        populateGradePair("member", m.group || "");
         document.getElementById("memberPhoneInput").value = m.phone || "";
         document.getElementById("memberBirthdayInput").value = m.birthday || "";
         document.getElementById("memberContactTimeInput").value = m.contactTime || "";
@@ -11058,8 +11325,12 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   // ---- 목사님 전용: 구성원 · 역할 · 반 관리 ----
   function openRoleManageModal() {
     if (!isPastorRole()) { showToast("목사님만 구성원을 관리할 수 있어요"); return; }
+    classCountDraft = normalizeClassCounts(classCounts);
+    classCountDraftDirty = false;
+    renderClassCountConfig();
     renderRoleManageList();
     openModal("roleManageModal");
+    refreshClassCountsFromCloud({ force: true });
   }
 
   function renderRoleManageList() {
@@ -11079,28 +11350,40 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     listEl.innerHTML = list.map(p => {
       const isMe = cloud.user && p.id === cloud.user.id;
       const roleTxt = p.role === "pastor" ? "목사님" : (p.role === "teacher" ? "선생님" : "학생");
+      const nm = escapeHtml(p.displayName || "이름없음");
       return `<div class="rm-row ${isMe ? "rm-me" : ""}" data-rm-id="${escapeHtml(p.id)}">
         <div class="rm-name">${escapeHtml(p.displayName || "이름없음")}${isMe ? " (나)" : ""}<span class="rm-meta">${roleTxt}${p.gradeGroup ? ` · ${escapeHtml(p.gradeGroup)}` : ""}</span></div>
         <div class="rm-fields">
-          <select class="select" data-rm-role aria-label="${escapeHtml(p.displayName || "")} 역할">
+          <select class="select" data-rm-role aria-label="${nm} 역할">
             <option value="student" ${p.role === "student" ? "selected" : ""}>🌱 학생</option>
             <option value="teacher" ${p.role === "teacher" ? "selected" : ""}>👑 선생님</option>
             <option value="pastor" ${p.role === "pastor" ? "selected" : ""}>✝️ 목사님</option>
           </select>
-          <input type="text" class="input" data-rm-class value="${escapeHtml(p.gradeGroup || "")}" placeholder="반 (예: 중2 1반)" maxlength="30">
+        </div>
+        <div class="rm-fields" style="margin-top:6px;">
+          <select class="select" data-rm-grade aria-label="${nm} 학년"></select>
+          <select class="select" data-rm-class aria-label="${nm} 반"></select>
           <button type="button" class="primary-btn rm-save" data-rm-save>저장</button>
         </div>
       </div>`;
     }).join("");
+    listEl.querySelectorAll(".rm-row").forEach(row => {
+      const p = (cloud.profiles || []).find(x => x.id === row.dataset.rmId);
+      const gs = row.querySelector("[data-rm-grade]");
+      const cs = row.querySelector("[data-rm-class]");
+      populateGradeSelectPair(gs, cs, p ? p.gradeGroup : "", "학년 선택 안 함", "반 선택 안 함");
+      if (gs) gs.addEventListener("change", () => { syncClassSelectForGrade(gs, cs, "반 선택 안 함"); });
+    });
     listEl.querySelectorAll("[data-rm-save]").forEach(btn => {
       btn.addEventListener("click", () => {
         const row = btn.closest(".rm-row");
         if (!row) return;
         const targetId = row.dataset.rmId;
         const roleSel = row.querySelector("[data-rm-role]");
-        const classInp = row.querySelector("[data-rm-class]");
+        const gradeSel = row.querySelector("[data-rm-grade]");
+        const classSel = row.querySelector("[data-rm-class]");
         const newRole = roleSel ? roleSel.value : "student";
-        const newClass = classInp ? classInp.value.trim() : "";
+        const newClass = readGradeGroupFromSelects(gradeSel, classSel);
         if (cloud.user && targetId === cloud.user.id && newRole !== "pastor") {
           askConfirm("내 역할 바꾸기", "본인을 목사님에서 내리면 더 이상 구성원·역할을 관리할 수 없어요. 계속할까요?", () => { saveRoleChange(targetId, newRole, newClass, btn); }, "바꾸기");
           return;
@@ -11506,9 +11789,9 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
   document.querySelectorAll("#landingModeTabs .seg-btn").forEach(btn => {
     btn.addEventListener("click", () => setLandingMode(btn.dataset.landingmode));
   });
-  ["landing", "auth"].forEach(prefix => {
+  ["landing", "auth", "member"].forEach(prefix => {
     const ge = gradeFieldEls(prefix);
-    if (ge.cls) ge.cls.addEventListener("change", () => syncGradeCustomVisibility(prefix));
+    if (ge.grade) ge.grade.addEventListener("change", () => onGradeFieldChange(prefix));
   });
   document.getElementById("landingEmailInput").addEventListener("input", () => showLandingMessage(""));
   document.getElementById("landingPasswordInput").addEventListener("input", () => showLandingMessage(""));
@@ -11617,8 +11900,28 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
     if (roleBtn) roleBtn.addEventListener("click", openRoleManageModal);
     const tcSave = document.getElementById("teacherClassSaveBtn");
     if (tcSave) tcSave.addEventListener("click", saveTeacherClass);
-    const tcSel = document.getElementById("tchrClassSelect");
-    if (tcSel) tcSel.addEventListener("change", () => syncGradeCustomVisibility("tchr"));
+    const tcGrade = document.getElementById("tchrGradeSelect");
+    if (tcGrade) tcGrade.addEventListener("change", () => onGradeFieldChange("tchr"));
+    // 목사님: 학년별 반 개수 설정 (+/− 스탬퍼 · 저장)
+    const ccRows = document.getElementById("classCountRows");
+    if (ccRows) ccRows.addEventListener("click", (ev) => {
+      const stepBtn = ev.target && ev.target.closest ? ev.target.closest("[data-cc-step]") : null;
+      if (!stepBtn || stepBtn.disabled) return;
+      const row = stepBtn.closest(".cc-row");
+      if (!row) return;
+      const g = row.dataset.ccGrade;
+      if (!g) return;
+      if (!classCountDraft) classCountDraft = normalizeClassCounts(classCounts);
+      let n = classCountDraft[g] || 0;
+      n += Number(stepBtn.dataset.ccStep) || 0;
+      if (n < 0) n = 0;
+      if (n > MAX_CLASS_COUNT) n = MAX_CLASS_COUNT;
+      classCountDraft[g] = n;
+      classCountDraftDirty = true;
+      renderClassCountConfig();
+    });
+    const ccSave = document.getElementById("classCountSaveBtn");
+    if (ccSave) ccSave.addEventListener("click", saveClassCountsFromConfig);
     const kwInp = document.getElementById("pastorKeywordInput");
     if (kwInp) kwInp.addEventListener("input", () => {
       pastorKeywordSearch = kwInp.value.trim();
@@ -11631,6 +11934,7 @@ body.bible-only #wordSubTabs { grid-template-columns: 1fr !important; }
 
   // ---- Init ----
   initAuthLanding();
+  refreshAllGradeSelectors();
   seedIfFirstTime();
   applyRoleUI();
   renderTabState();
